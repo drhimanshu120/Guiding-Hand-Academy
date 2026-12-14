@@ -309,6 +309,16 @@
   .auth-dialog h2{font-size:26px; margin:0 36px 8px 0;}
   .auth-close{position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--muted); font-size:20px; line-height:1; cursor:pointer;}
   .auth-view[hidden]{display:none;}
+  .auth-dialog.wide{width:min(640px, calc(100vw - 32px));}
+  .dash-title{font:600 13px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:6px 0 12px;}
+  .dash-list{list-style:none; margin:0 0 18px; padding:0; display:flex; flex-direction:column; gap:10px;}
+  .dash-item{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; border:1px solid var(--line); border-radius:12px; padding:14px 16px;}
+  .dash-item div{min-width:0; flex:1 1 220px;}
+  .dash-item strong{display:block; font-size:15.5px; overflow-wrap:anywhere;}
+  .dash-item small{display:block; color:var(--muted); font-size:13px; margin-top:3px; overflow-wrap:anywhere;}
+  .dash-badge{font:600 12px var(--font-mono); border-radius:999px; padding:5px 11px; white-space:nowrap; background:#E3F1EB; color:#1F5C47;}
+  .dash-badge.soon{background:#FBEFD6; color:#7A5410;}
+  .dash-badge.expired{background:#F7E3E0; color:#8E261A;}
   .auth-sub{color:var(--muted); font-size:14.5px; margin-bottom:18px; overflow-wrap:anywhere;}
   .auth-dialog .btn{width:100%; justify-content:center; margin-top:4px;}
   .auth-dialog .btn:disabled{opacity:.6; cursor:wait;}
@@ -791,8 +801,11 @@
   </form>
 
   <div class="auth-view" data-view="account" hidden>
-    <h2>Your account</h2>
+    <h2>My dashboard</h2>
     <p class="auth-sub" data-who></p>
+    <h3 class="dash-title">My purchases</h3>
+    <p class="auth-sub" id="dashState">Loading…</p>
+    <ul class="dash-list" id="dashList"></ul>
     <button class="btn btn-ghost" type="button" id="authLogout">Log out</button>
   </div>
 
@@ -1097,13 +1110,75 @@
         var name = user && user.user_metadata && user.user_metadata.full_name;
         p.textContent = user ? (name ? name + ' · ' : '') + user.email : '';
       });
+      dialog.classList.toggle('wide', view === 'account');
+      if(view === 'account') loadPurchases();
       if(!dialog.open) dialog.showModal();
     }
     function setUser(next){
+      if(!next || (user && next.id !== user.id)) clearPurchases();   // never leave one person's list for the next
       user = next;
       document.querySelectorAll('[data-auth-open]').forEach(function(b){
-        b.textContent = user ? 'My account' : 'Log in / Sign up';
+        b.textContent = user ? 'My dashboard' : 'Log in / Sign up';
       });
+    }
+
+    var dashList = document.getElementById('dashList');
+    var dashState = document.getElementById('dashState');
+    var dashRequest = 0;
+
+    function clearPurchases(){
+      dashRequest++;
+      dashList.textContent = '';
+      dashState.textContent = '';
+      dashState.hidden = true;
+    }
+    function toDate(text){ var p = text.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
+    function niceDate(text){ return toDate(text).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}); }
+    function validity(until){
+      if(!until) return { badge:'Lifetime access', tone:'', line:'No expiry date' };
+      var days = Math.round((toDate(until) - new Date().setHours(0,0,0,0)) / 86400000);
+      if(days < 0) return { badge:'Expired', tone:'expired', line:'Ended on ' + niceDate(until) };
+      var badge = days === 0 ? 'Ends today' : days === 1 ? '1 day left' : days + ' days left';
+      return { badge:badge, tone: days <= 14 ? 'soon' : '', line:'Valid until ' + niceDate(until) };
+    }
+    function element(tag, text, className){
+      var el = document.createElement(tag);
+      if(text) el.textContent = text;
+      if(className) el.className = className;
+      return el;
+    }
+    function loadPurchases(){
+      clearPurchases();
+      var request = dashRequest;
+      dashState.hidden = false;
+      dashState.textContent = 'Loading…';
+      client.from('purchases').select('item_name,purchased_on,valid_until,note')
+        .order('purchased_on', { ascending:false })
+        .then(function(r){
+          if(request !== dashRequest) return;
+          if(r.error) throw r.error;
+          if(!r.data.length){
+            dashState.textContent = 'No purchases yet. If you have just paid, your purchase appears here once we confirm the payment.';
+            return;
+          }
+          dashState.hidden = true;
+          r.data.forEach(function(row){
+            var v = validity(row.valid_until);
+            var item = element('li', '', 'dash-item');
+            var info = element('div');
+            info.appendChild(element('strong', row.item_name));
+            info.appendChild(element('small', 'Bought on ' + niceDate(row.purchased_on) + ' · ' + v.line));
+            if(row.note) info.appendChild(element('small', row.note));
+            item.appendChild(info);
+            item.appendChild(element('span', v.badge, 'dash-badge ' + v.tone));
+            dashList.appendChild(item);
+          });
+        })
+        .then(null, function(){
+          if(request !== dashRequest) return;
+          dashState.hidden = false;
+          dashState.textContent = 'Your purchases could not be loaded. Please try again in a moment.';
+        });
     }
 
     document.body.classList.add('auth-on');
@@ -1113,8 +1188,8 @@
       if(event === 'PASSWORD_RECOVERY' || (recovering && session)){
         recovering = false;
         show('newpass');
-      } else if(event === 'INITIAL_SESSION' && user && hash.get('access_token') && pending()){
-        show('buy');   // came back from the confirmation email
+      } else if(event === 'INITIAL_SESSION' && user && hash.get('access_token')){
+        show(pending() ? 'buy' : 'account');   // came back from the confirmation email
       }
     });
     if(hash.get('error_description')){
