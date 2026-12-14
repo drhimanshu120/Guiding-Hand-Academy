@@ -107,7 +107,9 @@
 
   /* ---------- Hero ---------- */
   .hero{padding-block:60px 50px;}
-  .hero-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:52px; align-items:center;}
+  .hero-grid{max-width:780px; text-align:center;}
+  .hero-grid .hero-sub{margin-inline:auto;}
+  .hero-grid .hero-ctas, .hero-grid .hero-strip{justify-content:center;}
   .hero h1{font-size:clamp(32px,4.2vw,50px); line-height:1.12; letter-spacing:-.02em; margin-top:18px;}
   .hero h1 em{font-style:italic; color:var(--accent-2);}
   .hero-sub{margin-top:20px; max-width:48ch; color:var(--muted); font-size:17.5px;}
@@ -123,9 +125,6 @@
   .hero-strip{display:flex; gap:30px; margin-top:42px; flex-wrap:wrap;}
   .hero-strip div{font-family:var(--font-mono); font-size:12px; color:var(--muted); letter-spacing:.03em;}
   .hero-strip strong{display:block; font-family:var(--font-display); font-size:23px; color:var(--fg); font-weight:600;}
-
-  .hero-art{width:100%; aspect-ratio:5/4; border-radius:20px; overflow:hidden; background:var(--surface-2); box-shadow:var(--shadow);}
-  .hero-art img{display:block; width:100%; height:100%; object-fit:cover;}
 
   /* ---------- Programs (tabbed) ---------- */
   .section-head{max-width:64ch; margin-inline:auto; text-align:center;}
@@ -260,8 +259,6 @@
   .copyright{font-size:12.5px; color:rgba(255,255,255,0.7); margin-top:18px;}
 
   @media (max-width: 860px){
-    .hero-grid{grid-template-columns:1fr;}
-    .hero-art{max-width:560px; margin-inline:auto;}
     .panel{grid-template-columns:1fr;}
     .features{grid-template-columns:1fr 1fr;}
     .process{grid-template-columns:1fr 1fr;}
@@ -373,7 +370,7 @@
 
   <div class="banner">
     <img src="https://images.pexels.com/photos/6129507/pexels-photo-6129507.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920" alt="A team of doctors and nurses standing together in a hospital corridor">
-    <p>Coaching for AMC, USMLE &amp; NEET&nbsp;PG</p>
+    <p>AMC, USMLE &amp; NEET&nbsp;PG</p>
   </div>
 
   <section class="hero">
@@ -391,9 +388,6 @@
           <div><strong>1:1</strong>mentor-led roadmaps</div>
           <div><strong>MCQ&nbsp;+&nbsp;OSCE</strong>exam-pattern mock drills</div>
         </div>
-      </div>
-      <div class="hero-art">
-        <img src="https://images.unsplash.com/photo-1758691463203-cce9d415b2b5?w=1100&amp;h=880&amp;fit=crop&amp;q=80&amp;auto=format" alt="Two doctors reviewing results together on a tablet" width="1100" height="880">
       </div>
     </div>
   </section>
