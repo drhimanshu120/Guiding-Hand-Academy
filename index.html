@@ -282,6 +282,40 @@
     .tabs{gap:8px;}
     .tab{padding:9px 14px; font-size:12px;}
   }
+  /* ---------- Accounts (shown only once Supabase is configured) ---------- */
+  .auth-only{display:none !important;}
+  body.auth-on .auth-only{display:list-item !important;}
+  body.auth-on button.auth-only{display:inline-block !important;}
+  .nav-login{
+    font-family:var(--font-body); font-weight:600; font-size:14px; background:transparent; color:var(--fg);
+    border:1px solid var(--line-strong); border-radius:999px; padding:9px 18px; cursor:pointer; white-space:nowrap;
+  }
+  .nav-actions{display:flex; align-items:center; gap:10px;}
+  .nav-mobile button{display:block; width:100%; text-align:left; background:none; border:0; padding:12px 4px; font:600 16px var(--font-body); color:var(--accent-2); cursor:pointer;}
+  body.auth-on .nav-links{gap:18px; white-space:nowrap;}
+  @media (max-width:1180px){
+    body.auth-on .nav-links, body.auth-on .nav-cta{display:none !important;}
+    body.auth-on .nav-actions{margin-left:auto;}
+    body.auth-on .nav-toggle{display:inline-flex;}
+    body.auth-on .nav-mobile.open{display:flex;}
+  }
+  @media (max-width:560px){ body.auth-on .nav-actions .nav-login{display:none !important;} }
+  .auth-dialog{
+    width:min(420px, calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:30px;
+    border:1px solid var(--line); border-radius:18px; background:var(--surface); color:var(--fg);
+    box-shadow:0 24px 70px rgba(33,28,16,0.28);
+  }
+  .auth-dialog::backdrop{background:rgba(33,28,16,0.5);}
+  .auth-dialog h2{font-size:26px; margin:0 36px 8px 0;}
+  .auth-close{position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--muted); font-size:20px; line-height:1; cursor:pointer;}
+  .auth-view[hidden]{display:none;}
+  .auth-sub{color:var(--muted); font-size:14.5px; margin-bottom:18px; overflow-wrap:anywhere;}
+  .auth-dialog .btn{width:100%; justify-content:center; margin-top:4px;}
+  .auth-dialog .btn:disabled{opacity:.6; cursor:wait;}
+  .auth-switch{margin-top:16px; font-size:14px; color:var(--muted); text-align:center;}
+  .auth-link{background:none; border:0; padding:0; font:inherit; font-weight:600; color:var(--accent-2); text-decoration:underline; cursor:pointer;}
+  .auth-status{margin-top:14px; font-size:14px; text-align:center; color:var(--accent-2); overflow-wrap:anywhere;}
+  .auth-status.error{color:#A32D1E;}
 </style>
 
 <header>
@@ -299,7 +333,10 @@
       <li><a href="#process">Process</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
-    <a class="nav-cta" href="#contact">Book a Consultation</a>
+    <div class="nav-actions">
+      <button class="nav-login auth-only" type="button" data-auth-open>Log in / Sign up</button>
+      <a class="nav-cta" href="#contact">Book a Consultation</a>
+    </div>
     <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
@@ -312,6 +349,7 @@
     <li><a href="#why">Why Us</a></li>
     <li><a href="#process">Process</a></li>
     <li><a href="#contact">Book a Consultation</a></li>
+    <li class="auth-only"><button type="button" data-auth-open>Log in / Sign up</button></li>
   </ul>
 </header>
 
@@ -439,7 +477,7 @@
           <span>Availability: Mon&ndash;Sat, 6&ndash;10 PM IST (by appointment)</span>
         </div>
 
-        <a class="btn btn-primary" href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener" style="align-self:center;">Book via Telegram</a>
+        <a class="btn btn-primary" href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener" style="align-self:center;" data-session-buy>Book via Telegram</a>
       </div>
     </div>
   </section>
@@ -714,6 +752,61 @@
   </div>
 </footer>
 
+<dialog class="auth-dialog" id="authDialog" aria-label="Your account">
+  <button class="auth-close" type="button" id="authClose" aria-label="Close">&times;</button>
+
+  <form class="auth-view" data-view="signup">
+    <h2>Create your account</h2>
+    <p class="auth-sub" data-buying>Sign up to buy e-books and book sessions.</p>
+    <div class="field"><label for="suName">Full name</label><input id="suName" name="name" autocomplete="name" required></div>
+    <div class="field"><label for="suEmail">Email</label><input id="suEmail" name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="suPass">Password (at least 8 characters)</label><input id="suPass" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+    <button class="btn btn-primary" type="submit">Sign up</button>
+    <p class="auth-switch">We use your name and email only for your account and purchases.</p>
+    <p class="auth-switch">Already have an account? <button class="auth-link" type="button" data-go="login">Log in</button></p>
+  </form>
+
+  <form class="auth-view" data-view="login" hidden>
+    <h2>Log in</h2>
+    <p class="auth-sub" data-buying>Welcome back.</p>
+    <div class="field"><label for="liEmail">Email</label><input id="liEmail" name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="liPass">Password</label><input id="liPass" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary" type="submit">Log in</button>
+    <p class="auth-switch"><button class="auth-link" type="button" data-go="forgot">Forgot your password?</button></p>
+    <p class="auth-switch">New here? <button class="auth-link" type="button" data-go="signup">Create an account</button></p>
+  </form>
+
+  <form class="auth-view" data-view="forgot" hidden>
+    <h2>Reset your password</h2>
+    <p class="auth-sub">We will email you a link to choose a new one.</p>
+    <div class="field"><label for="fpEmail">Email</label><input id="fpEmail" name="email" type="email" autocomplete="email" required></div>
+    <button class="btn btn-primary" type="submit">Send reset link</button>
+    <p class="auth-switch"><button class="auth-link" type="button" data-go="login">Back to log in</button></p>
+  </form>
+
+  <form class="auth-view" data-view="newpass" hidden>
+    <h2>Choose a new password</h2>
+    <div class="field"><label for="npPass">New password (at least 8 characters)</label><input id="npPass" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+    <button class="btn btn-primary" type="submit">Save password</button>
+  </form>
+
+  <div class="auth-view" data-view="account" hidden>
+    <h2>Your account</h2>
+    <p class="auth-sub" data-who></p>
+    <button class="btn btn-ghost" type="button" id="authLogout">Log out</button>
+  </div>
+
+  <div class="auth-view" data-view="buy" hidden>
+    <h2>Complete your purchase</h2>
+    <p class="auth-sub" data-item></p>
+    <p class="auth-sub">Online payment is not switched on yet. Message us on Telegram and mention your account email:</p>
+    <p class="auth-sub" data-who></p>
+    <a class="btn btn-primary" href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener">Continue on Telegram</a>
+  </div>
+
+  <p class="auth-status" id="authStatus" role="status"></p>
+</dialog>
+
 <script>
   (function(){
     var toggle = document.getElementById('navToggle');
@@ -952,4 +1045,165 @@
       sections.forEach(function(s){ sio.observe(s); });
     }
   })();
+</script>
+
+<script>
+(function(){
+  /* Paste your two values from Supabase (Project Settings -> API keys).
+     Both are public values and safe to publish. NEVER paste the "secret" or "service_role" key here.
+     While they are empty, the site behaves exactly as before and no account buttons appear. */
+  var SUPABASE_URL = 'https://dtidjuhprrrkxmnouqpa.supabase.co';
+  var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GZ_4vLpIIcMgMNVl7Cm46g_HxK3wOva';
+
+  if(!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) return;
+  if(window.supabase){ start(); return; }
+  var lib = document.createElement('script');
+  lib.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0';
+  lib.onload = start;
+  document.head.appendChild(lib);
+
+  function start(){
+    // Read these before the library consumes the address bar after an email link.
+    var hash = new URLSearchParams(location.hash.slice(1));
+    var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    var dialog = document.getElementById('authDialog');
+    var status = document.getElementById('authStatus');
+    var user = null;
+    var recovering = hash.get('type') === 'recovery';
+    var siteUrl = location.origin + location.pathname;
+    var PENDING = 'gha-pending-item';
+
+    function pending(value){
+      try{
+        if(value === undefined) return localStorage.getItem(PENDING);
+        if(value) localStorage.setItem(PENDING, value); else localStorage.removeItem(PENDING);
+      }catch(e){}
+      return null;
+    }
+    function say(text, isError){
+      status.textContent = text || '';
+      status.classList.toggle('error', !!isError);
+    }
+    function show(view){
+      say('');
+      dialog.querySelectorAll('.auth-view').forEach(function(v){ v.hidden = v.dataset.view !== view; });
+      var item = pending();
+      dialog.querySelectorAll('[data-buying]').forEach(function(p){
+        if(!p.dataset.plain) p.dataset.plain = p.textContent;
+        p.textContent = item ? 'Log in or sign up to buy: ' + item : p.dataset.plain;
+      });
+      dialog.querySelector('[data-item]').textContent = item || '';
+      dialog.querySelectorAll('[data-who]').forEach(function(p){
+        var name = user && user.user_metadata && user.user_metadata.full_name;
+        p.textContent = user ? (name ? name + ' · ' : '') + user.email : '';
+      });
+      if(!dialog.open) dialog.showModal();
+    }
+    function setUser(next){
+      user = next;
+      document.querySelectorAll('[data-auth-open]').forEach(function(b){
+        b.textContent = user ? 'My account' : 'Log in / Sign up';
+      });
+    }
+
+    document.body.classList.add('auth-on');
+
+    client.auth.onAuthStateChange(function(event, session){
+      setUser(session ? session.user : null);
+      if(event === 'PASSWORD_RECOVERY' || (recovering && session)){
+        recovering = false;
+        show('newpass');
+      } else if(event === 'INITIAL_SESSION' && user && hash.get('access_token') && pending()){
+        show('buy');   // came back from the confirmation email
+      }
+    });
+    if(hash.get('error_description')){
+      show('login');
+      say(hash.get('error_description') + '. Please try again.', true);
+    }
+
+    document.querySelectorAll('[data-auth-open]').forEach(function(b){
+      b.addEventListener('click', function(){
+        pending('');
+        document.getElementById('navMobile').classList.remove('open');
+        show(user ? 'account' : 'login');
+      });
+    });
+
+    function buy(e, label){
+      e.preventDefault();
+      pending(label);
+      show(user ? 'buy' : 'signup');
+    }
+    document.querySelectorAll('[data-ebook-buy]').forEach(function(a){
+      a.addEventListener('click', function(e){
+        var card = a.closest('.ebook-card');
+        buy(e, card.querySelector('h3').textContent + ' (' + card.querySelector('.ebook-price').textContent + ')');
+      });
+    });
+    var sessionBtn = document.querySelector('[data-session-buy]');
+    if(sessionBtn) sessionBtn.addEventListener('click', function(e){
+      buy(e, '1:1 Mentoring Session (' + document.getElementById('sessionPrice').textContent + ')');
+    });
+
+    dialog.querySelectorAll('[data-go]').forEach(function(b){
+      b.addEventListener('click', function(){ show(b.dataset.go); });
+    });
+    document.getElementById('authClose').addEventListener('click', function(){ dialog.close(); });
+
+    var actions = {
+      signup: function(f){
+        return client.auth.signUp({
+          email: f.get('email'), password: f.get('password'),
+          options: { emailRedirectTo: siteUrl, data: { full_name: f.get('name').trim() } }
+        }).then(function(r){
+          if(r.error) throw r.error;
+          if(r.data.session){ setUser(r.data.session.user); done(); }
+          else say('Check your email and click the confirmation link. Already registered? Log in instead.');
+        });
+      },
+      login: function(f){
+        return client.auth.signInWithPassword({ email: f.get('email'), password: f.get('password') }).then(function(r){
+          if(r.error) throw r.error;
+          setUser(r.data.user); done();
+        });
+      },
+      forgot: function(f){
+        return client.auth.resetPasswordForEmail(f.get('email'), { redirectTo: siteUrl }).then(function(r){
+          if(r.error) throw r.error;
+          say('If that email has an account, a reset link is on its way.');
+        });
+      },
+      newpass: function(f){
+        return client.auth.updateUser({ password: f.get('password') }).then(function(r){
+          if(r.error) throw r.error;
+          show('account'); say('Password updated.');
+        });
+      }
+    };
+    function done(){ show(pending() ? 'buy' : 'account'); }
+
+    dialog.querySelectorAll('form').forEach(function(form){
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        var btn = form.querySelector('[type="submit"]');
+        btn.disabled = true;
+        say('Please wait…');
+        actions[form.dataset.view](new FormData(form)).then(function(){
+          form.reset();
+          if(status.textContent === 'Please wait…') say('');
+        }).catch(function(err){
+          say(err && err.message ? err.message : 'Something went wrong. Please try again.', true);
+        }).finally(function(){ btn.disabled = false; });
+      });
+    });
+
+    document.getElementById('authLogout').addEventListener('click', function(){
+      client.auth.signOut().then(function(r){
+        if(r.error){ say(r.error.message, true); return; }
+        setUser(null); pending(''); dialog.close();
+      });
+    });
+  }
+})();
 </script>
