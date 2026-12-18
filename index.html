@@ -547,6 +547,7 @@
             <li>Adaptive engine, with an estimated 0&ndash;500 score and likely range</li>
             <li>Every answer explained, with references</li>
             <li>Results by patient group to target weak areas</li>
+            <li>2 months of access from the day you buy</li>
             <li>Sit them on any device, at your own pace</li>
           </ul>
           <a class="btn btn-primary" href="#contact" data-mock-buy>Get the 6 mock exams</a>
@@ -1407,7 +1408,7 @@
         var promo = element('div', '', 'mock-promo');
         var txt = element('div');
         txt.appendChild(element('h4', 'AMC-style adaptive mock exams'));
-        txt.appendChild(element('p', 'Six full-length exams built to the AMC CAT MCQ format: 150 questions, 3½ hours, no going back, scored on the 0–500 scale.'));
+        txt.appendChild(element('p', 'Six full-length exams built to the AMC CAT MCQ format: 150 questions, 3½ hours, no going back, scored on the 0–500 scale. Two months of access.'));
         var more = element('a', 'See the mock exams', 'btn');
         more.href = '#mock-exams';
         more.addEventListener('click', function(){ dialog.close(); });
@@ -1506,7 +1507,7 @@
 
     var mockBtn = document.querySelector('[data-mock-buy]');
     if(mockBtn) mockBtn.addEventListener('click', function(e){
-      buy(e, 'AMC Mock Exams, 6 full exams (' + document.getElementById('mxAmt').textContent + ')');
+      buy(e, 'AMC Mock Exams, 6 full exams, 2 months access (' + document.getElementById('mxAmt').textContent + ')');
     });
 
     dialog.querySelectorAll('[data-go]').forEach(function(b){
