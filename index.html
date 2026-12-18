@@ -301,8 +301,7 @@
   .auth-dialog h2{font-size:26px; margin:0 36px 8px 0;}
   .auth-close{position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--muted); font-size:20px; line-height:1; cursor:pointer;}
   .auth-view[hidden]{display:none;}
-  .auth-dialog.wide{width:min(640px, calc(100vw - 32px));}
-  .dash-title{font:600 13px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:6px 0 12px;}
+    .dash-title{font:600 13px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:6px 0 12px;}
   .dash-list{list-style:none; margin:0 0 18px; padding:0; display:flex; flex-direction:column; gap:10px;}
   .dash-item{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; border:1px solid var(--line); border-radius:12px; padding:14px 16px;}
   .dash-item div{min-width:0; flex:1 1 220px;}
@@ -318,6 +317,91 @@
   .auth-link{background:none; border:0; padding:0; font:inherit; font-weight:600; color:var(--accent-2); text-decoration:underline; cursor:pointer;}
   .auth-status{margin-top:14px; font-size:14px; text-align:center; color:var(--accent-2); overflow-wrap:anywhere;}
   .auth-status.error{color:#A32D1E;}
+
+  /* ---------- Premium dashboard ---------- */
+  .auth-dialog.wide{width:min(940px, calc(100vw - 24px)); padding:0; border-radius:22px; overflow:auto; background:#EEF3FA;}
+  .auth-dialog.wide .auth-close{z-index:5; background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.38); color:#fff;}
+  .auth-dialog.wide .auth-close:hover{background:rgba(255,255,255,.26);}
+  .dash-hero{display:flex; align-items:center; gap:20px; flex-wrap:wrap; padding:36px 40px 84px; color:#fff;
+    background:radial-gradient(110% 150% at 0% 0%, rgba(40,110,220,.55) 0%, rgba(40,110,220,0) 58%), linear-gradient(135deg,#0B1226 0%,#141C36 55%,#1A2B5C 100%);}
+  .dash-avatar{width:68px; height:68px; border-radius:50%; display:grid; place-items:center; flex:none; font:700 27px var(--font-body);
+    color:#0E1630; background:linear-gradient(145deg,#FFEFB8,#E3B341); box-shadow:0 0 0 5px rgba(255,255,255,.13);}
+  .dash-hero-text{flex:1 1 240px; min-width:0;}
+  .dash-kicker{display:block; font:600 11.5px var(--font-body); letter-spacing:.18em; text-transform:uppercase; color:#9DB9EA; margin-bottom:5px;}
+  .auth-dialog .dash-hero h2{margin:0; font-size:29px; line-height:1.2; color:#fff;}
+  .dash-email{margin:5px 0 0; color:#B8C5E3; font-size:14px; overflow-wrap:anywhere;}
+  .dash-member{align-self:flex-start; margin-right:46px; font:600 12px var(--font-body); letter-spacing:.05em; padding:7px 14px; border-radius:999px;
+    color:#3A2A00; background:linear-gradient(135deg,#FFE9A3,#E8B93F); box-shadow:0 4px 14px rgba(0,0,0,.25);}
+  .dash-body{padding:0 40px 34px;}
+  .dash-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:-52px 0 28px; position:relative; z-index:2;}
+  .dash-tile{background:#fff; border-radius:16px; padding:18px 20px; box-shadow:0 10px 30px rgba(14,22,48,.14); border:1px solid rgba(22,115,214,.12);}
+  .dash-tile-l{display:block; font:600 11px var(--font-body); letter-spacing:.14em; text-transform:uppercase; color:var(--muted);}
+  .dash-tile-v{display:block; font:700 30px/1.15 var(--font-body); color:var(--navy); margin-top:6px;}
+  .dash-tile-s{display:block; color:var(--muted); font-size:12.5px; margin-top:2px;}
+  .auth-dialog .dash-title{font:700 12px var(--font-body); letter-spacing:.16em; text-transform:uppercase; color:#4B5A7A; margin:8px 0 14px;}
+  .dash-sub{margin:-6px 0 14px; color:var(--muted); font-size:13.5px;}
+  .mock-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:30px;}
+  .mock-card{position:relative; background:#fff; border:1px solid rgba(20,28,54,.09); border-radius:16px; padding:18px 18px 16px; display:flex; flex-direction:column; gap:10px; min-height:178px; box-shadow:0 2px 10px rgba(14,22,48,.05);}
+  .mock-card.next{border-color:var(--accent); box-shadow:0 10px 28px rgba(22,115,214,.18);}
+  .mock-card.idle{background:rgba(255,255,255,.65);}
+  .mock-card-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px;}
+  .mock-card-k{font:600 11px var(--font-body); letter-spacing:.14em; text-transform:uppercase; color:var(--muted);}
+  .mock-card-n{font:700 26px var(--font-body); color:#C5D0E6; letter-spacing:.02em;}
+  .mock-card.done .mock-card-n, .mock-card.next .mock-card-n, .mock-card.run .mock-card-n{color:var(--accent);}
+  .mock-chip{align-self:flex-start; font:600 11.5px var(--font-body); padding:4px 10px; border-radius:999px; background:#EDF1F8; color:#4B5A7A;}
+  .mock-chip.ok{background:#E3F4EC; color:#17694B;} .mock-chip.warn{background:#FBEFD6; color:#7A5410;}
+  .mock-chip.go{background:#E4EFFC; color:#0F5BB0;} .mock-chip.low{background:#FBE9E6; color:#9A2A1E;}
+  .mock-score{font:700 34px/1 var(--font-body); color:var(--navy);} .mock-score small{font:500 13px var(--font-body); color:var(--muted); margin-left:4px;}
+  .mock-meta{font-size:12.5px; color:var(--muted); margin:0;}
+  .mock-bar{height:6px; background:#E4EAF3; border-radius:999px; overflow:hidden;} .mock-bar i{display:block; height:100%; background:var(--accent);}
+  .mock-card .btn{margin-top:auto; width:100%; justify-content:center; padding:10px 14px; font-size:14px;}
+  .mock-promo{grid-column:1 / -1; border-radius:18px; padding:26px 28px; color:#fff; display:flex; gap:22px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    background:radial-gradient(100% 160% at 100% 0%, rgba(40,110,220,.6) 0%, rgba(40,110,220,0) 60%), linear-gradient(135deg,#0B1226,#1A2B5C);}
+  .mock-promo h4{margin:0 0 6px; font:700 20px var(--font-body);} .mock-promo p{margin:0; color:#C4D0EA; font-size:14px; max-width:46ch;}
+  .mock-promo .btn{width:auto; background:#fff; color:var(--navy);}
+  .auth-dialog .dash-list{gap:12px; margin-bottom:26px;}
+  .auth-dialog .dash-item{background:#fff; border:1px solid rgba(20,28,54,.09); border-radius:14px; padding:16px 18px; box-shadow:0 2px 10px rgba(14,22,48,.05);}
+  .dash-foot{display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; padding-top:6px; border-top:1px solid rgba(20,28,54,.09); margin-top:6px;}
+  .dash-foot a{color:var(--accent); font-weight:600; font-size:14px;}
+  .auth-dialog .dash-foot .btn{width:auto; margin:14px 0 0; padding:10px 22px;}
+  @media (max-width:720px){
+    .dash-hero{padding:28px 22px 78px;} .dash-body{padding:0 18px 26px;} .auth-dialog .dash-hero h2{font-size:23px;}
+    .dash-stats{gap:8px;} .dash-tile{padding:13px 12px;} .dash-tile-v{font-size:22px;} .dash-tile-l{font-size:9.5px; letter-spacing:.08em;}
+    .mock-grid{grid-template-columns:repeat(2,1fr);} .dash-member{margin-right:0;}
+  }
+  @media (max-width:430px){ .mock-grid{grid-template-columns:1fr;} }
+
+  /* ---------- Mock exam marketing section ---------- */
+  .mx{background:linear-gradient(180deg,#F4F8FE 0%,#FFFFFF 100%);}
+  .mx-grid{display:grid; grid-template-columns:1.35fr 1fr; gap:28px; margin-top:44px; align-items:start;}
+  .mx-compare{background:#fff; border:1px solid var(--line); border-radius:20px; padding:26px 28px; box-shadow:var(--shadow);}
+  .mx-compare h3{font-size:19px; margin:0 0 14px;}
+  .mx-compare table{width:100%; border-collapse:collapse; font-size:14.5px;}
+  .mx-compare th{font:600 11.5px var(--font-body); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); text-align:left; padding:0 8px 10px 0;}
+  .mx-compare th:last-child{color:var(--accent);}
+  .mx-compare td{padding:11px 8px 11px 0; border-top:1px solid var(--line); vertical-align:top;}
+  .mx-compare td:first-child{font-weight:600; color:var(--navy); width:27%;}
+  .mx-compare td:last-child{font-weight:500;}
+  .mx-compare td:last-child::before{content:"\2713\00a0"; color:#16845C; font-weight:700;}
+  .mx-price{position:sticky; top:96px; color:#fff; border-radius:22px; padding:30px 28px; box-shadow:0 24px 60px rgba(14,22,48,.28);
+    background:radial-gradient(120% 90% at 100% 0%, rgba(50,130,240,.55) 0%, rgba(50,130,240,0) 55%), linear-gradient(150deg,#0B1226 0%,#141C36 50%,#1A2B5C 100%);}
+  .mx-badge{display:inline-block; font:700 11.5px var(--font-body); letter-spacing:.14em; text-transform:uppercase; padding:6px 12px; border-radius:999px; color:#3A2A00; background:linear-gradient(135deg,#FFE9A3,#E8B93F);}
+  .mx-cur{margin:20px 0 6px;} .mx-cur label{display:block; font-size:12.5px; color:#9DB9EA; margin-bottom:6px;}
+  .mx-cur select{width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff; font:500 14.5px var(--font-body);}
+  .mx-cur select option, .mx-cur select optgroup{color:#141C36; background:#fff;}
+  .mx-amt{font:700 54px/1.05 var(--font-body); letter-spacing:-.01em; margin-top:10px;}
+  .mx-per{color:#B8C5E3; font-size:14px; margin:4px 0 18px;}
+  .mx-list{list-style:none; margin:0 0 22px; padding:0; display:grid; gap:10px; font-size:14.5px;}
+  .mx-list li{display:flex; gap:10px; align-items:flex-start; color:#E6ECFA;}
+  .mx-list li::before{content:"\2713"; flex:none; width:20px; height:20px; border-radius:50%; background:rgba(120,200,160,.2); color:#8FE0B8; font-size:12px; font-weight:700; display:grid; place-items:center; margin-top:2px;}
+  .mx-price .btn{width:100%; justify-content:center; background:#fff; color:var(--navy); padding:15px 24px; font-size:16px; box-shadow:0 10px 26px rgba(0,0,0,.3);}
+  .mx-note{font-size:12.5px; color:#A9B8DA; margin:14px 0 0; line-height:1.5;}
+  .mx-feats{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:34px;}
+  .mx-feat{background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px;}
+  .mx-feat h4{margin:0 0 6px; font-size:15.5px;} .mx-feat p{margin:0; color:var(--muted); font-size:14px;}
+  .mx-fine{max-width:78ch; margin:26px auto 0; text-align:center; color:var(--muted); font-size:12.5px; line-height:1.6;}
+  @media (max-width:900px){ .mx-grid{grid-template-columns:1fr;} .mx-price{position:static;} .mx-feats{grid-template-columns:1fr 1fr;} }
+  @media (max-width:520px){ .mx-feats{grid-template-columns:1fr;} .mx-compare{padding:20px 16px;} .mx-compare td:first-child{width:34%;} .mx-amt{font-size:44px;} }
 </style>
 
 <header>
@@ -328,6 +412,7 @@
     </a>
     <ul class="nav-links">
       <li><a href="#programs">Programs</a></li>
+      <li><a href="#mock-exams">Mock Exams</a></li>
       <li><a href="#sessions">1:1 Sessions</a></li>
       <li><a href="#batches">Batches</a></li>
       <li><a href="#ebooks">E-Books</a></li>
@@ -345,6 +430,7 @@
   </div>
   <ul class="nav-mobile wrap" id="navMobile">
     <li><a href="#programs">Programs</a></li>
+    <li><a href="#mock-exams">Mock Exams</a></li>
     <li><a href="#sessions">1:1 Sessions</a></li>
     <li><a href="#batches">Batches</a></li>
     <li><a href="#ebooks">E-Books</a></li>
@@ -382,6 +468,7 @@
         <div class="hero-ctas">
           <a class="btn btn-primary" href="#contact">Book a pathway assessment</a>
           <a class="btn btn-ghost" href="#programs">Compare the three pathways</a>
+          <a class="btn btn-ghost" href="#mock-exams">AMC mock exams</a>
         </div>
         <div class="hero-strip">
           <div><strong>3</strong>licensing pathways covered</div>
@@ -416,6 +503,65 @@
         </div>
         <ul class="ladder" id="panelSteps"></ul>
       </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section id="mock-exams" class="mx">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">AMC Mock Exams</span>
+        <h2>Sit the exam before the exam.</h2>
+        <p>Six full-length, computer-adaptive mock exams built to the AMC CAT MCQ format &mdash; the same length, the same clock, the same rules and the same 0&ndash;500 score scale.</p>
+      </div>
+
+      <div class="mx-grid reveal">
+        <div class="mx-compare">
+          <h3>How closely it follows the real exam</h3>
+          <table>
+            <thead><tr><th>&nbsp;</th><th>AMC CAT MCQ</th><th>Our mock exam</th></tr></thead>
+            <tbody>
+              <tr><td>Questions</td><td>150</td><td>150</td></tr>
+              <tr><td>Time allowed</td><td>3 hours 30 minutes</td><td>3 hours 30 minutes</td></tr>
+              <tr><td>Question style</td><td>One best answer</td><td>One best answer</td></tr>
+              <tr><td>Adaptive</td><td>Yes (computer-adaptive)</td><td>Yes &mdash; each question follows your level</td></tr>
+              <tr><td>Going back</td><td>Not allowed</td><td>Not allowed, and no skipping</td></tr>
+              <tr><td>Negative marking</td><td>None</td><td>None</td></tr>
+              <tr><td>Score scale</td><td>0&ndash;500, pass mark 250</td><td>0&ndash;500, pass level 250</td></tr>
+              <tr><td>Content mix</td><td>Medicine 30% &middot; Surgery 20% &middot; Women&rsquo;s, Child, Mental and Population health 12.5% each</td><td>The same weighting in every mock exam</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="mx-price" aria-label="Mock exam pricing">
+          <span class="mx-badge">6 full-length mocks</span>
+          <div class="mx-cur">
+            <label for="mxCurrency">Show the price in</label>
+            <select id="mxCurrency"></select>
+          </div>
+          <div class="mx-amt" id="mxAmt">A$210</div>
+          <div class="mx-per" id="mxPer">About A$35 per mock exam</div>
+          <ul class="mx-list">
+            <li>6 complete 150-question mock exams</li>
+            <li>Adaptive engine, with an estimated 0&ndash;500 score and likely range</li>
+            <li>Every answer explained, with references</li>
+            <li>Results by patient group to target weak areas</li>
+            <li>Sit them on any device, at your own pace</li>
+          </ul>
+          <a class="btn btn-primary" href="#contact" data-mock-buy>Get the 6 mock exams</a>
+          <p class="mx-note" id="mxNote">Other currencies are approximate equivalents of A$210 at today&rsquo;s exchange rate. We confirm the exact amount with you before you pay.</p>
+        </aside>
+      </div>
+
+      <div class="mx-feats reveal">
+        <div class="mx-feat"><h4>Adaptive by design</h4><p>Question difficulty adjusts as you answer, so your score reflects how hard the questions you can handle are, not just how many you get right.</p></div>
+        <div class="mx-feat"><h4>A score you can read</h4><p>An estimated score out of 500 against the 250 pass level, with a likely range, plus a breakdown by patient group.</p></div>
+        <div class="mx-feat"><h4>Learn from every question</h4><p>Full explanations and references for each question as soon as you finish.</p></div>
+        <div class="mx-feat"><h4>Real exam pressure</h4><p>A server-side clock, no going back and no skipping &mdash; just like exam day.</p></div>
+      </div>
+
+      <p class="mx-fine">Your score is an estimate for practice. The AMC does not publish its question difficulties or its pass mark, so a mock exam cannot predict your official result. Guiding Hand Academy is not affiliated with or endorsed by the Australian Medical Council.</p>
     </div>
   </section>
 
@@ -773,15 +919,28 @@
   </form>
 
   <div class="auth-view" data-view="account" hidden>
-    <h2>My dashboard</h2>
-    <p class="auth-sub" data-who></p>
-    <h3 class="dash-title">My purchases</h3>
-    <p class="auth-sub" id="dashState">Loading…</p>
-    <ul class="dash-list" id="dashList"></ul>
-    <h3 class="dash-title">AMC-style mock exam</h3>
-    <p class="auth-sub">150 adaptive questions in 3½ hours, with an estimated score and full review.</p>
-    <a class="btn btn-primary" href="mock-exam.html">Open the mock exam</a>
-    <button class="btn btn-ghost" type="button" id="authLogout">Log out</button>
+    <div class="dash-hero">
+      <div class="dash-avatar" id="dashAvatar" aria-hidden="true">G</div>
+      <div class="dash-hero-text">
+        <span class="dash-kicker">Student dashboard</span>
+        <h2 id="dashName">Welcome back</h2>
+        <p class="dash-email" id="dashEmail"></p>
+      </div>
+      <span class="dash-member" id="dashMember" hidden>&#9733; Mock Exam Member</span>
+    </div>
+    <div class="dash-body">
+      <div class="dash-stats" id="dashStats"></div>
+      <h3 class="dash-title">Your mock exams</h3>
+      <p class="dash-sub" id="dashMockSub" hidden></p>
+      <div class="mock-grid" id="dashMocks"></div>
+      <h3 class="dash-title">Purchases &amp; access</h3>
+      <p class="auth-sub" id="dashState">Loading…</p>
+      <ul class="dash-list" id="dashList"></ul>
+      <div class="dash-foot">
+        <a href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener">Need help? Message us on Telegram</a>
+        <button class="btn btn-ghost" type="button" id="authLogout">Log out</button>
+      </div>
+    </div>
   </div>
 
   <div class="auth-view" data-view="buy" hidden>
@@ -879,6 +1038,47 @@
         sessionPrice.textContent = r.price;
         sessionMetaNote.textContent = r.note;
       });
+    }
+
+    // --- Mock exam price (A$210 base; other currencies are rounded equivalents at the 18 Dec 2026 rate) ---
+    var mockPrices = {
+      AUD: ['A$', 210],      USD: ['$', 135],       GBP: ['£', 106],       EUR: ['€', 126],
+      CAD: ['C$', 195],      NZD: ['NZ$', 253],     INR: ['₹', 12500],     PKR: ['PKR ', 37400],
+      BDT: ['৳', 16800],     PHP: ['₱', 8700],      NGN: ['₦', 187000],    ZAR: ['R', 2390],
+      AED: ['AED ', 495]
+    };
+    var mockNames = {
+      AUD:'Australia · A$ AUD', USD:'USA · $ USD', GBP:'UK · £ GBP', EUR:'Europe · € EUR', CAD:'Canada · C$ CAD',
+      NZD:'New Zealand · NZ$ NZD', INR:'India · ₹ INR', PKR:'Pakistan · PKR', BDT:'Bangladesh · ৳ BDT',
+      PHP:'Philippines · ₱ PHP', NGN:'Nigeria · ₦ NGN', ZAR:'South Africa · R ZAR', AED:'UAE · AED'
+    };
+    var mxCurrency = document.getElementById('mxCurrency');
+    if(mxCurrency){
+      Object.keys(mockPrices).forEach(function(code){
+        var o = document.createElement('option'); o.value = code; o.textContent = mockNames[code]; mxCurrency.appendChild(o);
+      });
+      var fmt = function(n){ var frac = n < 500 && n % 1 > 0.004; return n.toLocaleString('en-US', { minimumFractionDigits: frac ? 2 : 0, maximumFractionDigits: n < 500 ? 2 : 0 }); };
+      var showMock = function(){
+        var p = mockPrices[mxCurrency.value];
+        document.getElementById('mxAmt').textContent = p[0] + fmt(p[1]);
+        document.getElementById('mxPer').textContent = mxCurrency.value === 'AUD' ? 'Just A$35 per mock exam' : 'Equivalent to A$210 · about ' + p[0] + fmt(p[1] / 6) + ' per mock exam';
+        document.getElementById('mxNote').textContent = mxCurrency.value === 'AUD'
+          ? 'Priced in Australian dollars. We confirm the payment details with you on Telegram before you pay.'
+          : 'Approximate equivalent of A$210 at today’s exchange rate. We confirm the exact amount with you before you pay.';
+      };
+      var guess = 'AUD';
+      try{
+        var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        var byZone = { 'Asia/Kolkata':'INR', 'Asia/Calcutta':'INR', 'Asia/Karachi':'PKR', 'Asia/Dhaka':'BDT', 'Asia/Manila':'PHP',
+          'Africa/Lagos':'NGN', 'Africa/Johannesburg':'ZAR', 'Europe/London':'GBP', 'Pacific/Auckland':'NZD', 'Asia/Dubai':'AED' };
+        if(byZone[tz]) guess = byZone[tz];
+        else if(/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Montreal)/.test(tz)) guess = 'CAD';
+        else if(/^America\//.test(tz)) guess = 'USD';
+        else if(/^Europe\//.test(tz)) guess = 'EUR';
+      }catch(e){}
+      mxCurrency.value = guess;
+      mxCurrency.addEventListener('change', showMock);
+      showMock();
     }
 
     // --- Contact form ---
@@ -1081,7 +1281,7 @@
         p.textContent = user ? (name ? name + ' · ' : '') + user.email : '';
       });
       dialog.classList.toggle('wide', view === 'account');
-      if(view === 'account') loadPurchases();
+      if(view === 'account') renderDash();
       if(!dialog.open) dialog.showModal();
     }
     function setUser(next){
@@ -1101,7 +1301,12 @@
       dashList.textContent = '';
       dashState.textContent = '';
       dashState.hidden = true;
+      mockRequest++;
+      ['dashMocks','dashStats'].forEach(function(id){ document.getElementById(id).textContent = ''; });
+      document.getElementById('dashMember').hidden = true;
+      document.getElementById('dashMockSub').hidden = true;
     }
+    var mockRequest = 0;
     function toDate(text){ var p = text.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
     function niceDate(text){ return toDate(text).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}); }
     function validity(until){
@@ -1151,6 +1356,114 @@
         });
     }
 
+    function renderDash(){
+      var meta = (user && user.user_metadata) || {};
+      var full = (meta.full_name || '').trim();
+      var first = full ? full.split(/\s+/)[0] : '';
+      document.getElementById('dashName').textContent = first ? 'Welcome back, ' + first : 'Welcome back';
+      document.getElementById('dashAvatar').textContent = ((first || user.email || '?').charAt(0) || '?').toUpperCase();
+      document.getElementById('dashEmail').textContent = user.email;
+      loadPurchases();
+      loadMocks();
+    }
+    function loadMocks(){
+      var request = ++mockRequest;
+      client.rpc('mock_overview').then(function(r){
+        if(request !== mockRequest) return;
+        if(r.error) throw r.error;
+        renderMocks(r.data || { has_access:false, allowed:0, used:0, attempts:[] });
+      }).then(null, function(){
+        if(request !== mockRequest) return;
+        var box = document.getElementById('dashMocks');
+        box.textContent = '';
+        var p = element('p', 'Your mock exams could not be loaded. Please try again in a moment.', 'auth-sub');
+        p.style.gridColumn = '1 / -1';
+        box.appendChild(p);
+      });
+    }
+    function renderMocks(d){
+      var box = document.getElementById('dashMocks'), stats = document.getElementById('dashStats');
+      var sub = document.getElementById('dashMockSub');
+      box.textContent = ''; stats.textContent = '';
+      document.getElementById('dashMember').hidden = !d.has_access;
+      var atts = d.attempts || [];
+      var slots = d.has_access ? Math.max(d.allowed || 0, 6) : 6;
+      var finished = atts.filter(function(a){ return a.score !== null && a.score !== undefined; });
+      var best = finished.reduce(function(m, a){ return Math.max(m, a.score); }, -1);
+      var last = finished.length ? finished[finished.length - 1] : null;
+      function tile(label, value, note){
+        var t = element('div', '', 'dash-tile');
+        t.appendChild(element('span', label, 'dash-tile-l'));
+        t.appendChild(element('strong', value, 'dash-tile-v'));
+        t.appendChild(element('small', note, 'dash-tile-s'));
+        stats.appendChild(t);
+      }
+      tile('Mock exams', (d.has_access ? finished.length : 0) + ' of ' + slots, d.has_access ? 'completed' : 'not unlocked yet');
+      tile('Best score', best >= 0 ? String(best) : '—', best >= 250 ? 'out of 500 · pass level reached' : 'out of 500 · pass level is 250');
+      tile('Latest result', last ? String(last.score) : '—', last ? niceDate(last.started_at.slice(0, 10)) : 'sit your first mock');
+
+      if(!d.has_access){
+        sub.hidden = true;
+        var promo = element('div', '', 'mock-promo');
+        var txt = element('div');
+        txt.appendChild(element('h4', 'AMC-style adaptive mock exams'));
+        txt.appendChild(element('p', 'Six full-length exams built to the AMC CAT MCQ format: 150 questions, 3½ hours, no going back, scored on the 0–500 scale.'));
+        var more = element('a', 'See the mock exams', 'btn');
+        more.href = '#mock-exams';
+        more.addEventListener('click', function(){ dialog.close(); });
+        promo.appendChild(txt); promo.appendChild(more);
+        box.appendChild(promo);
+        return;
+      }
+      var left = Math.max(0, slots - atts.length);
+      sub.textContent = left + (left === 1 ? ' exam' : ' exams') + ' left to sit. Each one is a full 150-question exam with a 3½-hour clock.';
+      sub.hidden = false;
+      var running = atts.some(function(a){ return a.status === 'in_progress'; });
+      var nextTaken = false;
+      for(var i = 1; i <= slots; i++){
+        var a = atts[i - 1];
+        var card = element('div', '', 'mock-card');
+        var head = element('div', '', 'mock-card-head');
+        head.appendChild(element('span', 'Mock exam', 'mock-card-k'));
+        head.appendChild(element('strong', (i < 10 ? '0' : '') + i, 'mock-card-n'));
+        card.appendChild(head);
+        if(a && a.score !== null && a.score !== undefined){
+          card.classList.add('done');
+          card.appendChild(element('span', a.passed ? 'Pass level reached' : 'Below pass level', 'mock-chip ' + (a.passed ? 'ok' : 'low')));
+          var sc = element('div', String(a.score), 'mock-score');
+          sc.appendChild(element('small', '/ 500'));
+          card.appendChild(sc);
+          card.appendChild(element('p', 'Sat on ' + niceDate(a.started_at.slice(0, 10)), 'mock-meta'));
+          var rv = element('a', 'Review answers', 'btn btn-ghost');
+          rv.href = 'mock-exam.html#result=' + a.id;
+          card.appendChild(rv);
+        } else if(a && a.status === 'in_progress'){
+          card.classList.add('run');
+          card.appendChild(element('span', 'In progress', 'mock-chip go'));
+          var bar = element('div', '', 'mock-bar'); var fill = element('i');
+          fill.style.width = Math.round(a.answered / a.total * 100) + '%'; bar.appendChild(fill);
+          card.appendChild(bar);
+          card.appendChild(element('p', a.answered + ' of ' + a.total + ' answered', 'mock-meta'));
+          var rs = element('a', 'Resume exam', 'btn btn-primary'); rs.href = 'mock-exam.html'; card.appendChild(rs);
+        } else if(a){
+          card.classList.add('idle');
+          card.appendChild(element('span', a.status === 'expired' ? 'Timed out' : 'Ended early', 'mock-chip warn'));
+          card.appendChild(element('p', a.answered + ' of ' + a.total + ' answered · not scored', 'mock-meta'));
+        } else if(!running && !nextTaken){
+          nextTaken = true;
+          card.classList.add('next');
+          card.appendChild(element('span', 'Ready to start', 'mock-chip go'));
+          card.appendChild(element('p', '150 questions · 3 h 30 min', 'mock-meta'));
+          var st = element('a', 'Start exam', 'btn btn-primary'); st.href = 'mock-exam.html'; card.appendChild(st);
+        } else {
+          card.classList.add('idle');
+          card.appendChild(element('span', 'Not started', 'mock-chip'));
+          card.appendChild(element('p', '150 questions · 3 h 30 min', 'mock-meta'));
+        }
+        box.appendChild(card);
+      }
+    }
+
     document.body.classList.add('auth-on');
 
     client.auth.onAuthStateChange(function(event, session){
@@ -1189,6 +1502,11 @@
     var sessionBtn = document.querySelector('[data-session-buy]');
     if(sessionBtn) sessionBtn.addEventListener('click', function(e){
       buy(e, '1:1 Mentoring Session (' + document.getElementById('sessionPrice').textContent + ')');
+    });
+
+    var mockBtn = document.querySelector('[data-mock-buy]');
+    if(mockBtn) mockBtn.addEventListener('click', function(e){
+      buy(e, 'AMC Mock Exams, 6 full exams (' + document.getElementById('mxAmt').textContent + ')');
     });
 
     dialog.querySelectorAll('[data-go]').forEach(function(b){

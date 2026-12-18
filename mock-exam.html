@@ -89,6 +89,17 @@
   .hist{list-style:none;padding:0;margin:0}
   .hist li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
   .center{text-align:center;padding:50px 10px;color:var(--muted)}
+  .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
+  .mcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:170px}
+  .mcard.next{border-color:var(--accent);box-shadow:var(--shadow)} .mcard.idle{background:#FAFCFF}
+  .mhead{display:flex;justify-content:space-between;align-items:baseline}
+  .mk{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .mn{font-size:1.6rem;color:#C5D0E6} .mcard.done .mn,.mcard.next .mn,.mcard.run .mn{color:var(--accent)}
+  .chip{align-self:flex-start;font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:999px;background:#EDF1F8;color:#4B5A7A}
+  .chip.ok{background:#E3F4EC;color:#17694B}.chip.low{background:#FBE9E6;color:#9A2A1E}.chip.go{background:#E4EFFC;color:#0F5BB0}.chip.warn{background:#FBEFD6;color:#7A5410}
+  .mscore{font-size:1.7rem;font-weight:700;color:var(--navy)} .mmeta{margin:0;color:var(--muted);font-size:.8rem}
+  .mcard .btn{margin-top:auto;width:100%;padding:10px 12px;font-size:.9rem}
+  @media (max-width:700px){.mgrid{grid-template-columns:repeat(2,1fr)}} @media (max-width:430px){.mgrid{grid-template-columns:1fr}}
   @media (max-width:560px){ .card{padding:18px} .score .n{font-size:2.6rem} .bar .in{padding:8px 14px} }
 </style>
 </head>
@@ -155,6 +166,8 @@
         if(!ok) return showNoAccess();
         return rpc('mock_current').then(function(cur){
           if(cur) return showQuestion(cur);
+          var m = /^#result=([0-9a-f-]{36})$/.exec(location.hash);
+          if(m) return showResult(m[1]);
           return showLobby();
         });
       });
@@ -169,23 +182,19 @@
       el('a',{class:'btn',href:'./',text:'Go to the site and log in'})]);
   }
   function showNoAccess(){
-    card([el('h1',{text:'AMC-style mock exam'}),
-      el('p',{class:'sub',text:"The mock exam isn't part of your account yet. Once your purchase is confirmed it appears here automatically."}),
-      el('a',{class:'btn',href:'https://t.me/Guidinghandacademy',target:'_blank',rel:'noopener',text:'Message us on Telegram'}),
-      document.createTextNode(' '), el('a',{class:'btn ghost',href:'./',text:'Back to the site'})]);
+    card([el('h1',{text:'AMC-style mock exams'}),
+      el('p',{class:'sub',text:"The mock exams aren't part of your account yet. Once your purchase is confirmed they appear here automatically."}),
+      el('a',{class:'btn',href:'./#mock-exams',text:'See the mock exams'}),
+      document.createTextNode(' '), el('a',{class:'btn ghost',href:'https://t.me/Guidinghandacademy',target:'_blank',rel:'noopener',text:'Message us on Telegram'})]);
   }
 
   /* ---------- lobby ---------- */
   function showLobby(){
     setExam(false); stopTimer();
     var err = el('div');
-    var go = el('button',{class:'btn',type:'button',text:'Start the exam',onclick:function(){
-      go.disabled = true; go.textContent = 'Starting…'; clear(err);
-      rpc('mock_start').then(showQuestion, function(e){ go.disabled = false; go.textContent = 'Start the exam'; err.appendChild(el('p',{class:'error',text:(e && e.message) || 'Could not start the exam.'})); });
-    }});
-    var hist = el('div');
+    var grid = el('div',{class:'mgrid'},[el('p',{class:'sub',text:'Loading your exams…'})]);
     var c = card([
-      el('h1',{text:'AMC-style adaptive mock exam'}),
+      el('h1',{text:'AMC-style adaptive mock exams'}),
       el('p',{class:'sub',text:'150 multiple-choice questions · 3 hours 30 minutes · modelled on the AMC CAT MCQ examination'}),
       el('ul',{class:'rules'},[
         el('li',{text:'Each question has one best answer. There is no negative marking, so answer every question.'}),
@@ -195,19 +204,51 @@
         el('li',{text:'At the end you get an estimated practice score out of 500 (250 is the pass level), a breakdown by patient group, and every question with its explanation.'})
       ]),
       el('div',{class:'note',text:'The score is an estimate for practice. The AMC does not publish its question difficulties or its pass mark, so we cannot reproduce your real result. Treat it as a guide to where you stand, not a prediction.'}),
-      err, go, hist
+      err
     ]);
-    rpc('mock_history').then(function(rows){
-      if(!rows.length) return;
-      hist.appendChild(el('h2',{text:'Your earlier attempts'}));
-      var ul = el('ul',{class:'hist'});
-      rows.forEach(function(r){
-        var done = r.answered >= r.total;
-        var label = done ? ('Score ' + r.score + (r.passed ? ' · pass level' : ' · below pass level')) : ('Not completed (' + r.answered + ' of ' + r.total + ' answered)');
-        ul.appendChild(el('li',null,[el('span',{text:niceDate(r.started_at) + ' · ' + label}), el('button',{class:'btn ghost',type:'button',text:'View result',onclick:function(){ showResult(r.id); }})]));
-      });
-      hist.appendChild(ul);
-    }, function(){});
+    c.appendChild(el('h2',{text:'Your mock exams'}));
+    c.appendChild(grid);
+
+    function start(btn){
+      btn.disabled = true; btn.textContent = 'Starting…'; clear(err);
+      rpc('mock_start').then(showQuestion, function(e){ btn.disabled = false; btn.textContent = 'Start exam'; err.appendChild(el('p',{class:'error',text:(e && e.message) || 'Could not start the exam.'})); });
+    }
+    rpc('mock_overview').then(function(d){
+      clear(grid);
+      var atts = d.attempts || [], slots = Math.max(d.allowed || 0, 6);
+      var running = atts.some(function(a){ return a.status === 'in_progress'; }), nextTaken = false;
+      for(var i = 1; i <= slots; i++){
+        var a = atts[i-1];
+        var m = el('div',{class:'mcard'});
+        m.appendChild(el('div',{class:'mhead'},[el('span',{class:'mk',text:'Mock exam'}), el('strong',{class:'mn',text:(i < 10 ? '0' : '') + i})]));
+        if(a && a.score !== null && a.score !== undefined){
+          m.classList.add('done');
+          m.appendChild(el('span',{class:'chip ' + (a.passed ? 'ok' : 'low'),text:a.passed ? 'Pass level reached' : 'Below pass level'}));
+          m.appendChild(el('div',{class:'mscore',text:String(a.score) + ' / 500'}));
+          m.appendChild(el('p',{class:'mmeta',text:'Sat on ' + niceDate(a.started_at)}));
+          m.appendChild(el('button',{class:'btn ghost',type:'button',text:'Review answers',onclick:(function(id){ return function(){ showResult(id); }; })(a.id)}));
+        } else if(a && a.status === 'in_progress'){
+          m.classList.add('run');
+          m.appendChild(el('span',{class:'chip go',text:'In progress'}));
+          m.appendChild(el('p',{class:'mmeta',text:a.answered + ' of ' + a.total + ' answered'}));
+          m.appendChild(el('button',{class:'btn',type:'button',text:'Resume exam',onclick:function(){ rpc('mock_current').then(function(cur){ if(cur) showQuestion(cur); else showLobby(); }); }}));
+        } else if(a){
+          m.classList.add('idle');
+          m.appendChild(el('span',{class:'chip warn',text:a.status === 'expired' ? 'Timed out' : 'Ended early'}));
+          m.appendChild(el('p',{class:'mmeta',text:a.answered + ' of ' + a.total + ' answered · not scored'}));
+        } else if(!running && !nextTaken){
+          nextTaken = true; m.classList.add('next');
+          m.appendChild(el('span',{class:'chip go',text:'Ready to start'}));
+          m.appendChild(el('p',{class:'mmeta',text:'150 questions · 3 h 30 min'}));
+          var b = el('button',{class:'btn',type:'button',text:'Start exam'}); b.addEventListener('click', function(){ start(b); }); m.appendChild(b);
+        } else {
+          m.classList.add('idle');
+          m.appendChild(el('span',{class:'chip',text:'Not started'}));
+          m.appendChild(el('p',{class:'mmeta',text:'150 questions · 3 h 30 min'}));
+        }
+        grid.appendChild(m);
+      }
+    }, function(){ clear(grid); grid.appendChild(el('p',{class:'error',text:'Your exams could not be loaded. Please refresh the page.'})); });
   }
 
   /* ---------- question ---------- */
@@ -279,7 +320,7 @@
       });
     }
     function endEarly(){
-      if(!window.confirm('End the exam now? Unanswered questions will not be scored, and an unfinished exam receives no score.')) return;
+      if(!window.confirm('End the exam now? An unfinished exam receives no score, and it still counts as one of your six mock exams.')) return;
       rpc('mock_finish',{p_attempt:st.attempt_id}).then(function(){ stopTimer(); setExam(false); showResult(st.attempt_id); }, function(e){
         clear(msg); msg.appendChild(el('p',{class:'error',text:(e && e.message) || 'Could not end the exam.'}));
       });
