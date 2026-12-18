@@ -615,7 +615,7 @@
           <span>Availability: Mon&ndash;Sat, 6&ndash;10 PM IST (by appointment)</span>
         </div>
 
-        <a class="btn btn-primary" href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener" style="align-self:center;" data-session-buy>Book via Telegram</a>
+        <a class="btn btn-primary" href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener" style="align-self:center;" data-session-buy>Book a session</a>
       </div>
     </div>
   </section>
@@ -950,7 +950,7 @@
     <h2>Complete your purchase</h2>
     <p class="auth-sub" data-item></p>
     <div id="payOnline" hidden>
-      <p class="auth-sub">You pay securely through Razorpay. Your mock exams unlock on this account as soon as the payment is confirmed:</p>
+      <p class="auth-sub" id="payNote"></p>
       <p class="auth-sub" data-who></p>
       <button class="btn btn-primary" type="button" id="payNow">Pay securely</button>
       <p class="auth-sub" style="font-size:12.5px; margin-top:12px;">Your card and bank details go straight to Razorpay &mdash; we never see them.</p>
@@ -964,8 +964,8 @@
 
   <div class="auth-view" data-view="paid" hidden>
     <h2>Payment received &mdash; thank you!</h2>
-    <p class="auth-sub">Your six mock exams are being added to your account. This usually takes under a minute.</p>
-    <p class="auth-sub" id="paidState">Checking your account&hellip;</p>
+        <p class="auth-sub" id="paidState">Checking your account&hellip;</p>
+    <p id="paidTelegram" hidden><a class="btn btn-primary" href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener">Pick your time on Telegram</a></p>
     <button class="btn btn-primary" type="button" data-go="account">Go to my dashboard</button>
   </div>
 
@@ -1273,20 +1273,38 @@
     var recovering = hash.get('type') === 'recovery';
     var siteUrl = location.origin + location.pathname;
     var PENDING = 'gha-pending-item';
-    var MOCK_ITEM = 'AMC Mock Exams';
-    var payReady = null;   // does the payment function have its keys yet?
-    function checkPay(){
-      if(payReady === true) return Promise.resolve(true);
-      return client.functions.invoke('razorpay', { body:{ action:'status' } })
-        .then(function(r){ payReady = !!(r.data && r.data.ready); return payReady; })
+    // Prices are set in the payment function; "name" is how a purchase is recognised.
+    var PRODUCTS = {
+      mock6: { name:'AMC Mock Exams', description:'6 AMC-style mock exams, 2 months access',
+        note:'Your mock exams unlock on this account as soon as the payment is confirmed:',
+        done:'Done — your mock exams are ready.' },
+      session: { name:'1:1 Mentoring Session', description:'30-minute 1:1 mentoring session',
+        note:'You will be charged ₹1,500. After paying, message us on Telegram to pick your time. Booking for:',
+        done:'Done — your session is paid. Now message us on Telegram to pick your time.' },
+      'amc-usmle-playbook': { name:'AMC & USMLE Pathway Playbook', description:'E-book (PDF)', file:'amc-usmle-playbook.pdf',
+        note:'You can download the PDF from your dashboard as soon as the payment is confirmed:',
+        done:'Done — download your e-book from your dashboard.' },
+      'neetpg-strategy': { name:'NEET PG Strategy Guide', description:'E-book (PDF)', file:'neetpg-strategy.pdf',
+        note:'You can download the PDF from your dashboard as soon as the payment is confirmed:',
+        done:'Done — download your e-book from your dashboard.' }
+    };
+    function productOf(label){
+      return Object.keys(PRODUCTS).filter(function(k){ return String(label || '').indexOf(PRODUCTS[k].name) === 0; })[0] || null;
+    }
+    var payReady = {};   // which products can be paid for online right now
+    function checkPay(key){
+      if(payReady[key]) return Promise.resolve(true);
+      return client.functions.invoke('razorpay', { body:{ action:'status', product:key } })
+        .then(function(r){ payReady[key] = !!(r.data && r.data.ready); return payReady[key]; })
         .then(null, function(){ return false; });
     }
     function usePayView(item){
       var online = document.getElementById('payOnline'), manual = document.getElementById('payManual');
       online.hidden = true; manual.hidden = false;       // Telegram until we know online payment works
-      if(!user || !item || item.indexOf(MOCK_ITEM) !== 0) return;
-      checkPay().then(function(ok){
-        if(ok && pending() === item){ online.hidden = false; manual.hidden = true; }
+      var key = productOf(item);
+      if(!user || !key) return;
+      checkPay(key).then(function(ok){
+        if(ok && pending() === item){ document.getElementById('payNote').textContent = PRODUCTS[key].note; online.hidden = false; manual.hidden = true; }
       });
     }
     function loadCheckout(){
@@ -1301,17 +1319,19 @@
     }
     function showPaid(payment){
       show('paid');
+      var telegram = document.getElementById('paidTelegram');
+      telegram.hidden = payment.product !== 'session';
       var tries = 0, state = document.getElementById('paidState');
       state.textContent = 'Confirming your payment…';
       var again = function(){
         if(++tries < 10) return setTimeout(confirm, 3000);
-        state.textContent = 'Your payment went through, but your exams are not added yet. Message us on Telegram with your account email and this payment ID: ' + payment.payment_id;
+        state.textContent = 'Your payment went through, but it is not on your account yet. Message us on Telegram with your account email and this payment ID: ' + payment.payment_id;
       };
       var confirm = function(){
         client.functions.invoke('razorpay', { body:{ action:'verify',
           order_id: payment.order_id, payment_id: payment.payment_id, signature: payment.signature } })
           .then(function(r){
-            if(r.data && r.data.result === 'granted') state.textContent = 'Done — your mock exams are ready.';
+            if(r.data && r.data.result === 'granted') state.textContent = PRODUCTS[payment.product].done;
             else again();
           }).then(null, again);
       };
@@ -1319,10 +1339,12 @@
     }
     function payNow(){
       var btn = document.getElementById('payNow');
+      var key = productOf(pending());
+      if(!key) return;
       var cur = document.getElementById('mxCurrency');
-      var currency = cur ? cur.value : 'INR';
+      var currency = key === 'mock6' && cur ? cur.value : 'INR';
       btn.disabled = true; say('Opening secure checkout…');
-      Promise.all([ client.functions.invoke('razorpay', { body:{ action:'order', currency:currency } }), loadCheckout() ])
+      Promise.all([ client.functions.invoke('razorpay', { body:{ action:'order', product:key, currency:currency } }), loadCheckout() ])
         .then(function(res){
           var r = res[0], d = r.data;
           btn.disabled = false;
@@ -1337,11 +1359,11 @@
           new window.Razorpay({
             key: d.key_id, order_id: d.order_id, amount: d.amount, currency: d.currency,
             name: 'Guiding Hand Academy',
-            description: '6 AMC-style mock exams, 2 months access',
+            description: PRODUCTS[key].description,
             prefill: { name: meta.full_name || '', email: user.email },
             theme: { color: '#141C36' },
             handler: function(done){
-              showPaid({ order_id: d.order_id, payment_id: done.razorpay_payment_id, signature: done.razorpay_signature });
+              showPaid({ product: key, order_id: d.order_id, payment_id: done.razorpay_payment_id, signature: done.razorpay_signature });
             }
           }).open();
         })
@@ -1418,6 +1440,19 @@
       if(className) el.className = className;
       return el;
     }
+    function downloadButton(file){
+      var b = element('button', 'Download PDF', 'btn btn-ghost');
+      b.type = 'button'; b.style.marginTop = '8px';
+      b.addEventListener('click', function(){
+        b.disabled = true;
+        client.storage.from('ebooks').createSignedUrl(file, 120, { download:true }).then(function(r){
+          b.disabled = false;
+          if(r.error) return say('The PDF is not available yet. Please message us on Telegram.', true);
+          location.href = r.data.signedUrl;
+        });
+      });
+      return b;
+    }
     function loadPurchases(){
       clearPurchases();
       var request = dashRequest;
@@ -1435,11 +1470,14 @@
           dashState.hidden = true;
           r.data.forEach(function(row){
             var v = validity(row.valid_until);
+            var key = productOf(row.item_name), book = key && PRODUCTS[key].file;
+            if(key === 'session') v = { badge:'Paid', tone:'', line:'Message us on Telegram to pick your time' };
             var item = element('li', '', 'dash-item');
             var info = element('div');
             info.appendChild(element('strong', row.item_name));
             info.appendChild(element('small', 'Bought on ' + niceDate(row.purchased_on) + ' · ' + v.line));
             if(row.note) info.appendChild(element('small', row.note));
+            if(book && v.tone !== 'expired') info.appendChild(downloadButton(book));
             item.appendChild(info);
             item.appendChild(element('span', v.badge, 'dash-badge ' + v.tone));
             dashList.appendChild(item);
@@ -1597,7 +1635,7 @@
     });
     var sessionBtn = document.querySelector('[data-session-buy]');
     if(sessionBtn) sessionBtn.addEventListener('click', function(e){
-      buy(e, '1:1 Mentoring Session (' + document.getElementById('sessionPrice').textContent + ')');
+      buy(e, '1:1 Mentoring Session (₹1,500)');
     });
 
     var mockBtn = document.querySelector('[data-mock-buy]');
