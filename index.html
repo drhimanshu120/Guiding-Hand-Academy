@@ -285,7 +285,9 @@
   .nav-actions{display:flex; align-items:center; gap:10px;}
   .nav-mobile button{display:block; width:100%; text-align:left; background:none; border:0; padding:12px 4px; font:600 16px var(--font-body); color:var(--accent-2); cursor:pointer;}
   body.auth-on .nav-links{gap:15px; white-space:nowrap;}
-  @media (max-width:1180px){
+  .brand{flex-shrink:0;}
+  header .nav{max-width:1248px; padding-inline:20px;}
+  @media (max-width:1260px){
     body.auth-on .nav-links, body.auth-on .nav-cta{display:none !important;}
     body.auth-on .nav-actions{margin-left:auto;}
     body.auth-on .nav-toggle{display:inline-flex;}
@@ -1297,18 +1299,23 @@
         document.head.appendChild(sc);
       });
     }
-    function showPaid(){
+    function showPaid(payment){
       show('paid');
       var tries = 0, state = document.getElementById('paidState');
-      var poll = function(){
-        client.rpc('mock_overview').then(function(r){
-          var ok = r.data && r.data.has_access;
-          state.textContent = ok ? 'Done — your mock exams are ready.'
-            : (++tries < 30 ? 'Confirming your payment…' : 'If your exams are not there in a few minutes, message us on Telegram with your account email.');
-          if(!ok && tries < 30) setTimeout(poll, 3000);
-        });
+      state.textContent = 'Confirming your payment…';
+      var again = function(){
+        if(++tries < 10) return setTimeout(confirm, 3000);
+        state.textContent = 'Your payment went through, but your exams are not added yet. Message us on Telegram with your account email and this payment ID: ' + payment.payment_id;
       };
-      poll();
+      var confirm = function(){
+        client.functions.invoke('razorpay', { body:{ action:'verify',
+          order_id: payment.order_id, payment_id: payment.payment_id, signature: payment.signature } })
+          .then(function(r){
+            if(r.data && r.data.result === 'granted') state.textContent = 'Done — your mock exams are ready.';
+            else again();
+          }).then(null, again);
+      };
+      confirm();
     }
     function payNow(){
       var btn = document.getElementById('payNow');
@@ -1334,9 +1341,7 @@
             prefill: { name: meta.full_name || '', email: user.email },
             theme: { color: '#141C36' },
             handler: function(done){
-              showPaid();
-              client.functions.invoke('razorpay', { body:{ action:'verify',
-                order_id: d.order_id, payment_id: done.razorpay_payment_id, signature: done.razorpay_signature } });
+              showPaid({ order_id: d.order_id, payment_id: done.razorpay_payment_id, signature: done.razorpay_signature });
             }
           }).open();
         })
