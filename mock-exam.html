@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AMC-style Mock Exam · Guiding Hand Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#F4F7FB; --card:#FFFFFF; --fg:#141C36; --muted:#525C73;
+    --accent:#1673D6; --navy:#141C36; --line:rgba(22,115,214,0.18);
+    --good:#12805C; --good-bg:#E6F6EF; --bad:#C2352B; --bad-bg:#FCEBE9; --warn:#B25E09;
+    --shadow:0 6px 24px rgba(22,115,214,0.12);
+    color-scheme: light;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:'Poppins',-apple-system,BlinkMacSystemFont,sans-serif;font-size:16px;line-height:1.55}
+  a{color:var(--accent)}
+  header.top{background:var(--navy);color:#fff}
+  header.top .in{max-width:880px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header.top a{color:#fff;text-decoration:none;font-weight:600}
+  header.top small{opacity:.75;font-weight:400}
+  main{max-width:880px;margin:0 auto;padding:24px 20px 80px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:24px}
+  h1{font-size:1.6rem;margin:0 0 6px;line-height:1.25}
+  h2{font-size:1.2rem;margin:26px 0 8px}
+  .sub{color:var(--muted);margin:0 0 16px}
+  .btn{display:inline-block;border:0;border-radius:10px;padding:12px 22px;font:600 1rem 'Poppins',sans-serif;cursor:pointer;background:var(--accent);color:#fff;text-decoration:none}
+  .btn:hover{filter:brightness(1.07)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+  .btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+  .btn.link{background:none;color:var(--muted);padding:6px 0;font-weight:500;text-decoration:underline}
+  ul.rules{padding-left:1.2em;margin:10px 0 20px}
+  ul.rules li{margin:6px 0}
+  .note{background:#FFF8E6;border:1px solid #F1D68A;border-radius:10px;padding:12px 14px;font-size:.92rem;margin:16px 0}
+  .error{background:var(--bad-bg);border:1px solid #F0B5AF;color:#7D1F18;border-radius:10px;padding:10px 14px;margin:12px 0}
+  /* exam */
+  .bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+  .bar .in{max-width:880px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px;justify-content:space-between}
+  .bar strong{font-size:1rem}
+  .timer{font-variant-numeric:tabular-nums;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+  .timer.low{color:var(--bad);border-color:var(--bad);background:var(--bad-bg)}
+  .prog{height:4px;background:var(--line)}
+  .prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  .stem{font-size:1.05rem;white-space:pre-wrap;margin:0 0 16px}
+  .pic{margin:0 0 16px;text-align:center}
+  .pic img{max-width:100%;max-height:420px;border-radius:10px;border:1px solid var(--line)}
+  .pic small{color:var(--muted)}
+  .opts{display:grid;gap:10px;margin:0 0 18px;padding:0;border:0}
+  .opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:#fff}
+  .opt:hover{border-color:var(--accent)}
+  .opt input{margin-top:5px;accent-color:var(--accent)}
+  .opt b{min-width:1.3em}
+  .opt.sel{border-color:var(--accent);background:#EEF5FD}
+  .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .hint{color:var(--muted);font-size:.88rem}
+  /* results */
+  .score{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin:10px 0 6px}
+  .score .n{font-size:3.4rem;font-weight:700;line-height:1;color:var(--accent)}
+  .score .n.fail{color:var(--bad)} .score .n.pass{color:var(--good)} .score .n.none{color:var(--muted);font-size:1.6rem}
+  .scale{position:relative;height:12px;background:#E4EAF3;border-radius:999px;margin:18px 0 6px}
+  .scale .range{position:absolute;top:0;bottom:0;background:rgba(22,115,214,.35);border-radius:999px}
+  .scale .mark{position:absolute;top:-5px;width:4px;height:22px;background:var(--navy);border-radius:2px}
+  .scale .you{background:var(--accent)}
+  .scale-lab{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem}
+  table{border-collapse:collapse;width:100%;font-size:.95rem}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  td.bar-cell{width:38%}
+  .pbar{height:10px;background:#E4EAF3;border-radius:999px;overflow:hidden}
+  .pbar i{display:block;height:100%;background:var(--accent)}
+  .filters{display:flex;gap:8px;margin:8px 0 12px;flex-wrap:wrap}
+  .filters .btn{padding:6px 14px;font-size:.9rem}
+  .filters .btn.on{background:var(--accent);color:#fff}
+  details.rev{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#fff}
+  details.rev summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:flex-start;list-style:none}
+  details.rev summary::-webkit-details-marker{display:none}
+  .tick{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;color:#fff}
+  .tick.ok{background:var(--good)} .tick.no{background:var(--bad)}
+  .rev .body{padding:4px 14px 14px;border-top:1px solid var(--line)}
+  .ro{padding:8px 10px;border-radius:8px;margin:6px 0;border:1px solid transparent}
+  .ro.right{background:var(--good-bg);border-color:#9AD6BC}
+  .ro.wrong{background:var(--bad-bg);border-color:#F0B5AF}
+  .ro small{display:block;font-weight:600}
+  .expl{white-space:pre-wrap;margin:10px 0 0}
+  .refs{color:var(--muted);font-size:.85rem;white-space:pre-wrap;margin-top:8px}
+  .hist{list-style:none;padding:0;margin:0}
+  .hist li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .center{text-align:center;padding:50px 10px;color:var(--muted)}
+  @media (max-width:560px){ .card{padding:18px} .score .n{font-size:2.6rem} .bar .in{padding:8px 14px} }
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a href="./">&larr; Guiding Hand Academy</a><small id="who"></small></div></header>
+<div id="barSlot"></div>
+<main id="app"><p class="center">Loading…</p></main>
+
+<script>
+(function(){
+  /* Same public values as the main site. Never put a secret or service_role key here. */
+  var SUPABASE_URL = 'https://dtidjuhprrrkxmnouqpa.supabase.co';
+  var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GZ_4vLpIIcMgMNVl7Cm46g_HxK3wOva';
+  var GROUPS = {
+    medicine:'Adult health – Medicine', surgery:'Adult health – Surgery', women:"Women's health (Obstetrics & Gynaecology)",
+    child:'Child health', mental:'Mental health', population:'Population health & ethics'
+  };
+
+  var app = document.getElementById('app');
+  var barSlot = document.getElementById('barSlot');
+  var client, offset = 0, timerId = null, inExam = false, busy = false, state = null, picked = null;
+
+  var lib = document.createElement('script');
+  lib.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0';
+  lib.onload = init;
+  lib.onerror = function(){ fail('The page could not load. Please check your connection and refresh.'); };
+  document.head.appendChild(lib);
+
+  /* ---------- small helpers ---------- */
+  function el(tag, props, kids){
+    var e = document.createElement(tag);
+    if(props) Object.keys(props).forEach(function(k){
+      if(k === 'text') e.textContent = props[k];
+      else if(k === 'class') e.className = props[k];
+      else if(k.slice(0,2) === 'on') e.addEventListener(k.slice(2), props[k]);
+      else e.setAttribute(k, props[k]);
+    });
+    (kids || []).forEach(function(c){ if(c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function clear(node){ while(node.firstChild) node.removeChild(node.firstChild); }
+  function rpc(name, args){
+    return client.rpc(name, args || {}).then(function(r){ if(r.error) throw r.error; return r.data; });
+  }
+  function fail(msg){ stopTimer(); setExam(false); clear(barSlot); clear(app); app.appendChild(el('div',{class:'card'},[el('p',{class:'error',text:msg}), el('a',{class:'btn ghost',href:'./',text:'Back to the site'})])); }
+  function setExam(on){ inExam = on; }
+  window.addEventListener('beforeunload', function(e){ if(inExam){ e.preventDefault(); e.returnValue = ''; } });
+  function fmtTime(sec){
+    sec = Math.max(0, Math.floor(sec));
+    var h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+    return h + ':' + (m<10?'0':'') + m + ':' + (s<10?'0':'') + s;
+  }
+  function niceDate(iso){ try{ return new Date(iso).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return ''; } }
+  function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } }
+
+  /* ---------- start ---------- */
+  function init(){
+    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    client.auth.getSession().then(function(r){
+      var session = r.data && r.data.session;
+      if(!session) return showLogin();
+      document.getElementById('who').textContent = session.user.email;
+      return rpc('mock_access').then(function(ok){
+        if(!ok) return showNoAccess();
+        return rpc('mock_current').then(function(cur){
+          if(cur) return showQuestion(cur);
+          return showLobby();
+        });
+      });
+    }).then(null, function(){ fail('Something went wrong while loading. Please refresh the page. If this keeps happening, message us on Telegram.'); });
+  }
+
+  function card(kids){ clear(barSlot); clear(app); var c = el('div',{class:'card'},kids); app.appendChild(c); window.scrollTo(0,0); return c; }
+
+  function showLogin(){
+    card([el('h1',{text:'Please log in'}),
+      el('p',{class:'sub',text:'The mock exam is for students with a Guiding Hand Academy account. Log in on the main site, then come back to this page.'}),
+      el('a',{class:'btn',href:'./',text:'Go to the site and log in'})]);
+  }
+  function showNoAccess(){
+    card([el('h1',{text:'AMC-style mock exam'}),
+      el('p',{class:'sub',text:"The mock exam isn't part of your account yet. Once your purchase is confirmed it appears here automatically."}),
+      el('a',{class:'btn',href:'https://t.me/Guidinghandacademy',target:'_blank',rel:'noopener',text:'Message us on Telegram'}),
+      document.createTextNode(' '), el('a',{class:'btn ghost',href:'./',text:'Back to the site'})]);
+  }
+
+  /* ---------- lobby ---------- */
+  function showLobby(){
+    setExam(false); stopTimer();
+    var err = el('div');
+    var go = el('button',{class:'btn',type:'button',text:'Start the exam',onclick:function(){
+      go.disabled = true; go.textContent = 'Starting…'; clear(err);
+      rpc('mock_start').then(showQuestion, function(e){ go.disabled = false; go.textContent = 'Start the exam'; err.appendChild(el('p',{class:'error',text:(e && e.message) || 'Could not start the exam.'})); });
+    }});
+    var hist = el('div');
+    var c = card([
+      el('h1',{text:'AMC-style adaptive mock exam'}),
+      el('p',{class:'sub',text:'150 multiple-choice questions · 3 hours 30 minutes · modelled on the AMC CAT MCQ examination'}),
+      el('ul',{class:'rules'},[
+        el('li',{text:'Each question has one best answer. There is no negative marking, so answer every question.'}),
+        el('li',{text:'You cannot go back and you cannot skip. Once you confirm an answer it is final.'}),
+        el('li',{text:'The exam is adaptive: the next question depends on how you are doing, and the questions cover the same patient groups as the real exam (medicine, surgery, women’s health, child health, mental health, population health and ethics).'}),
+        el('li',{text:'The clock keeps running if you close the page. If you refresh, you return to the same question.'}),
+        el('li',{text:'At the end you get an estimated practice score out of 500 (250 is the pass level), a breakdown by patient group, and every question with its explanation.'})
+      ]),
+      el('div',{class:'note',text:'The score is an estimate for practice. The AMC does not publish its question difficulties or its pass mark, so we cannot reproduce your real result. Treat it as a guide to where you stand, not a prediction.'}),
+      err, go, hist
+    ]);
+    rpc('mock_history').then(function(rows){
+      if(!rows.length) return;
+      hist.appendChild(el('h2',{text:'Your earlier attempts'}));
+      var ul = el('ul',{class:'hist'});
+      rows.forEach(function(r){
+        var done = r.answered >= r.total;
+        var label = done ? ('Score ' + r.score + (r.passed ? ' · pass level' : ' · below pass level')) : ('Not completed (' + r.answered + ' of ' + r.total + ' answered)');
+        ul.appendChild(el('li',null,[el('span',{text:niceDate(r.started_at) + ' · ' + label}), el('button',{class:'btn ghost',type:'button',text:'View result',onclick:function(){ showResult(r.id); }})]));
+      });
+      hist.appendChild(ul);
+    }, function(){});
+  }
+
+  /* ---------- question ---------- */
+  function showQuestion(st){
+    if(!st || st.done) return showResult(st && st.attempt_id);
+    state = st; picked = null; busy = false;
+    setExam(true);
+    offset = new Date(st.server_now).getTime() - Date.now();
+    clear(barSlot); clear(app);
+
+    var timer = el('span',{class:'timer',role:'timer','aria-label':'Time left'});
+    var bar = el('div',{class:'bar'},[
+      el('div',{class:'in'},[el('strong',{text:'Question ' + st.seq + ' of ' + st.total}), timer]),
+      el('div',{class:'prog'},[el('i',{style:'width:' + Math.round((st.seq-1)/st.total*100) + '%'})])
+    ]);
+    barSlot.appendChild(bar);
+    stopTimer();
+    function tick(){
+      var left = (new Date(st.deadline).getTime() - (Date.now() + offset)) / 1000;
+      timer.textContent = fmtTime(left);
+      timer.classList.toggle('low', left < 600);
+      if(left <= 0){
+        stopTimer();
+        rpc('mock_finish', {p_attempt: st.attempt_id}).then(function(){ showResult(st.attempt_id); }, function(){ showResult(st.attempt_id); });
+      }
+    }
+    tick(); timerId = setInterval(tick, 1000);
+
+    var q = st.question;
+    var next = el('button',{class:'btn',type:'button',text: st.seq >= st.total ? 'Confirm and finish' : 'Confirm answer and continue',disabled:'disabled',onclick:submit});
+    var msg = el('div');
+    var group = el('fieldset',{class:'opts'});
+    group.appendChild(el('legend',{class:'hint',text:'Choose one answer'}));
+    q.options.forEach(function(o){
+      var input = el('input',{type:'radio',name:'ans',value:o.key});
+      var label = el('label',{class:'opt'},[input, el('b',{text:o.key + '.'}), el('span',{text:o.text})]);
+      input.addEventListener('change', function(){
+        picked = o.key; next.disabled = false;
+        group.querySelectorAll('.opt').forEach(function(l){ l.classList.remove('sel'); });
+        label.classList.add('sel');
+      });
+      group.appendChild(label);
+    });
+    var c = el('div',{class:'card'},[el('p',{class:'stem',text:q.stem})]);
+    if(q.image){
+      var pic = el('figure',{class:'pic'},[el('small',{text:'Loading picture…'})]);
+      c.appendChild(pic);
+      loadPicture(q.image, pic);
+    }
+    c.appendChild(group);
+    c.appendChild(msg);
+    c.appendChild(el('div',{class:'actions'},[
+      el('button',{class:'btn link',type:'button',text:'End exam now',onclick:endEarly}),
+      el('span',{class:'hint',text:'Keys A–E choose · Enter confirms'}),
+      next
+    ]));
+    app.appendChild(c);
+    window.scrollTo(0,0);
+
+    function submit(){
+      if(busy || !picked) return;
+      busy = true; next.disabled = true; next.textContent = 'Saving…'; clear(msg);
+      rpc('mock_answer',{p_attempt:st.attempt_id,p_question:q.id,p_selected:picked}).then(function(r){
+        if(r.done){ stopTimer(); setExam(false); return showResult(r.attempt_id); }
+        showQuestion(r);
+      }, function(e){
+        busy = false; next.disabled = false; next.textContent = 'Try again';
+        msg.appendChild(el('p',{class:'error',text:'Your answer was not saved: ' + ((e && e.message) || 'connection problem') + '. Check your connection and press the button again. The clock is still running.'}));
+      });
+    }
+    function endEarly(){
+      if(!window.confirm('End the exam now? Unanswered questions will not be scored, and an unfinished exam receives no score.')) return;
+      rpc('mock_finish',{p_attempt:st.attempt_id}).then(function(){ stopTimer(); setExam(false); showResult(st.attempt_id); }, function(e){
+        clear(msg); msg.appendChild(el('p',{class:'error',text:(e && e.message) || 'Could not end the exam.'}));
+      });
+    }
+    document.onkeydown = function(ev){
+      if(ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var k = ev.key.toUpperCase();
+      if(k.length === 1 && 'ABCDE'.indexOf(k) >= 0){
+        var inp = group.querySelector('input[value="' + k + '"]');
+        if(inp && !busy){ inp.checked = true; inp.dispatchEvent(new Event('change')); }
+      } else if(ev.key === 'Enter' && picked && !busy && document.activeElement.tagName !== 'BUTTON'){ submit(); }
+    };
+  }
+
+  function loadPicture(path, holder){
+    client.storage.from('mock-images').createSignedUrl(path, 3600).then(function(r){
+      clear(holder);
+      if(r.error || !r.data){ holder.appendChild(el('small',{text:'(The picture for this question could not be loaded.)'})); return; }
+      holder.appendChild(el('img',{src:r.data.signedUrl,alt:'Picture for this question'}));
+    }, function(){ clear(holder); holder.appendChild(el('small',{text:'(The picture for this question could not be loaded.)'})); });
+  }
+
+  /* ---------- result ---------- */
+  function showResult(id){
+    document.onkeydown = null; stopTimer(); setExam(false);
+    if(!id) return showLobby();
+    clear(barSlot); clear(app); app.appendChild(el('p',{class:'center',text:'Preparing your result…'}));
+    rpc('mock_result',{p_attempt:id}).then(render, function(e){ fail((e && e.message) || 'The result could not be loaded.'); });
+
+    function render(r){
+      clear(app);
+      var complete = r.complete;
+      var head = el('div',{class:'card'});
+      head.appendChild(el('h1',{text:'Your result'}));
+      if(complete){
+        var cls = r.score >= r.pass_mark ? 'pass' : 'fail';
+        head.appendChild(el('div',{class:'score'},[
+          el('div',{class:'n ' + cls,text:String(r.score)}),
+          el('div',null,[el('strong',{text:'Estimated practice score out of 500'}),
+            el('div',{class:'sub',text:(r.score >= r.pass_mark ? 'At or above the pass level (250)' : 'Below the pass level (250)') + ' · likely range ' + r.score_low + '–' + r.score_high})])
+        ]));
+        var scale = el('div',{class:'scale'},[
+          el('div',{class:'range',style:'left:' + (r.score_low/5) + '%;width:' + Math.max(1,(r.score_high-r.score_low)/5) + '%'}),
+          el('div',{class:'mark you',style:'left:calc(' + (r.score/5) + '% - 2px)',title:'Your score'}),
+          el('div',{class:'mark',style:'left:50%',title:'Pass level 250'})
+        ]);
+        head.appendChild(scale);
+        head.appendChild(el('div',{class:'scale-lab'},[el('span',{text:'0'}),el('span',{text:'250 pass level'}),el('span',{text:'500'})]));
+      } else {
+        head.appendChild(el('div',{class:'score'},[el('div',{class:'n none',text:'No score'}),
+          el('div',null,[el('strong',{text:'Exam not completed'}),
+            el('div',{class:'sub',text:'You answered ' + r.answered + ' of ' + r.total + ' questions. Like the real exam, an incomplete sitting is not scored.'})])]));
+      }
+      head.appendChild(el('div',{class:'note',text:'This is an estimate for practice. The AMC does not publish its question difficulties or pass mark, so your real result can differ. Questions you answered were chosen to suit your level as the exam went on.'}));
+      app.appendChild(head);
+
+      if(r.by_group.length){
+        var t = el('table');
+        t.appendChild(el('tr',null,[el('th',{text:'Patient group'}),el('th',{text:'Correct'}),el('th',{text:''})]));
+        r.by_group.forEach(function(g){
+          var pct = g.answered ? Math.round(g.correct/g.answered*100) : 0;
+          t.appendChild(el('tr',null,[el('td',{text:GROUPS[g.group] || g.group}),el('td',{text:g.correct + ' / ' + g.answered + ' (' + pct + '%)'}),
+            el('td',{class:'bar-cell'},[el('div',{class:'pbar'},[el('i',{style:'width:' + pct + '%'})])])]));
+        });
+        app.appendChild(el('div',{class:'card',style:'margin-top:18px'},[el('h2',{text:'By patient group',style:'margin-top:0'}),t]));
+      }
+
+      var list = el('div'), revCard = el('div',{class:'card',style:'margin-top:18px'});
+      revCard.appendChild(el('h2',{text:'Review your answers',style:'margin-top:0'}));
+      var filters = el('div',{class:'filters'});
+      var mode = 'all';
+      function paint(){
+        clear(list);
+        r.review.filter(function(x){ return mode === 'all' || !x.is_correct; }).forEach(function(x){ list.appendChild(reviewItem(x)); });
+        if(!list.firstChild) list.appendChild(el('p',{class:'sub',text:'Nothing to show here.'}));
+        Array.prototype.forEach.call(filters.children, function(b){ b.classList.toggle('on', b.dataset.m === mode); });
+      }
+      [['all','All questions'],['wrong','Incorrect only']].forEach(function(p){
+        var b = el('button',{class:'btn ghost',type:'button',text:p[1],'data-m':p[0],onclick:function(){ mode = p[0]; paint(); }});
+        filters.appendChild(b);
+      });
+      revCard.appendChild(filters); revCard.appendChild(list); app.appendChild(revCard);
+      paint();
+
+      app.appendChild(el('p',{style:'margin-top:20px'},[el('button',{class:'btn',type:'button',text:'Back to the mock exam page',onclick:function(){ showLobby(); }})]));
+      window.scrollTo(0,0);
+    }
+  }
+
+  function reviewItem(x){
+    var d = el('details',{class:'rev'});
+    var stemShort = x.stem.length > 140 ? x.stem.slice(0,140) + '…' : x.stem;
+    d.appendChild(el('summary',null,[el('span',{class:'tick ' + (x.is_correct ? 'ok' : 'no'),text:x.is_correct ? '✓' : '✗','aria-label':x.is_correct ? 'Correct' : 'Incorrect'}), el('span',{text:x.seq + '. ' + stemShort})]));
+    var body = el('div',{class:'body'});
+    var loaded = false;
+    d.addEventListener('toggle', function(){
+      if(!d.open || loaded) return; loaded = true;
+      body.appendChild(el('p',{class:'stem',style:'margin-top:12px',text:x.stem}));
+      if(x.image){ var pic = el('figure',{class:'pic'},[el('small',{text:'Loading picture…'})]); body.appendChild(pic); loadPicture(x.image, pic); }
+      x.options.forEach(function(o){
+        var right = o.key === x.correct, mine = o.key === x.selected;
+        var cls = 'ro' + (right ? ' right' : (mine ? ' wrong' : ''));
+        var tag = right ? (mine ? 'Your answer · correct' : 'Correct answer') : (mine ? 'Your answer' : '');
+        body.appendChild(el('div',{class:cls},[tag ? el('small',{text:tag}) : null, document.createTextNode(o.key + '. ' + o.text)]));
+      });
+      if(x.explanation) body.appendChild(el('p',{class:'expl',text:x.explanation}));
+      if(x.refs) body.appendChild(el('p',{class:'refs',text:x.refs}));
+    });
+    d.appendChild(body);
+    return d;
+  }
+})();
+</script>
+</body>
+</html>
