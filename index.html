@@ -409,6 +409,8 @@
   .mx-list{list-style:none; margin:0 0 22px; padding:0; display:grid; gap:10px; font-size:14.5px;}
   .mx-list li{display:flex; gap:10px; align-items:flex-start; color:#E6ECFA;}
   .mx-list li::before{content:"\2713"; flex:none; width:20px; height:20px; border-radius:50%; background:rgba(120,200,160,.2); color:#8FE0B8; font-size:12px; font-weight:700; display:grid; place-items:center; margin-top:2px;}
+  .mx-upi{display:block; background:none; border:0; padding:8px 0 12px; font:600 14px var(--font-body); color:#FFE9A3; text-decoration:underline; cursor:pointer;}
+  .mx-upi[hidden]{display:none;}
   .mx-price .btn{width:100%; justify-content:center; background:#fff; color:var(--navy); padding:15px 24px; font-size:16px; box-shadow:0 10px 26px rgba(0,0,0,.3);}
   .mx-note{font-size:12.5px; color:#A9B8DA; margin:14px 0 0; line-height:1.5;}
   .mx-feats{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:34px;}
@@ -554,6 +556,7 @@
           </div>
           <div class="mx-amt" id="mxAmt">A$210</div>
           <div class="mx-per" id="mxPer">About A$35 per mock exam</div>
+          <button type="button" class="mx-upi" id="mxUpi" hidden>In India? Pay &#8377;12,500 by UPI</button>
           <ul class="mx-list">
             <li>6 complete 150-question mock exams</li>
             <li>Adaptive engine, with an estimated 0&ndash;500 score and likely range</li>
@@ -1115,19 +1118,18 @@
         document.getElementById('mxNote').textContent = mxCurrency.value === 'AUD'
           ? 'Priced in Australian dollars.'
           : 'Approximate equivalent of A$210. You see the exact amount before you pay.';
+        upi.hidden = !inIndia || mxCurrency.value === 'INR';
       };
-      var guess = 'AUD';
-      try{
-        var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-        var byZone = { 'Asia/Kolkata':'INR', 'Asia/Calcutta':'INR', 'Asia/Karachi':'PKR', 'Asia/Dhaka':'BDT', 'Asia/Manila':'PHP',
-          'Africa/Lagos':'NGN', 'Africa/Johannesburg':'ZAR', 'Europe/London':'GBP', 'Pacific/Auckland':'NZD', 'Asia/Dubai':'AED' };
-        if(byZone[tz]) guess = byZone[tz];
-        else if(/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Montreal)/.test(tz)) guess = 'CAD';
-        else if(/^America\//.test(tz)) guess = 'USD';
-        else if(/^Europe\//.test(tz)) guess = 'EUR';
-      }catch(e){}
+      var guess = 'AUD', inIndia = false, upi = document.getElementById('mxUpi');   // an Australian exam, so A$ first
+      try{ inIndia = /Asia\/(Kolkata|Calcutta)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); }catch(e){}
+      try{ var saved = localStorage.getItem('gha-mock-cur'); if(mockPrices.hasOwnProperty(saved)) guess = saved; }catch(e){}
+      var pick = function(){
+        try{ localStorage.setItem('gha-mock-cur', mxCurrency.value); }catch(e){}
+        showMock();
+      };
+      upi.addEventListener('click', function(){ mxCurrency.value = 'INR'; pick(); });
       mxCurrency.value = guess;
-      mxCurrency.addEventListener('change', showMock);
+      mxCurrency.addEventListener('change', pick);
       showMock();
     }
 
