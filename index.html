@@ -591,6 +591,7 @@
         <div class="currency-select">
           <label for="currencyPicker">Choose your currency</label>
           <select id="currencyPicker">
+            <option value="auto">By pathway &middot; A$ &middot; &#8377; &middot; US$</option>
             <optgroup label="Pathway countries">
               <option value="INR">India &middot; &#8377; INR</option>
               <option value="AUD">Australia &middot; A$ AUD</option>
@@ -612,26 +613,26 @@
         </div>
 
       <div class="session-grid reveal">
-        <div class="session-card">
+        <div class="session-card" data-cur="AUD">
           <h3>AMC 1:1 Mentoring</h3>
           <p class="desc">A focused 30-minute call on your AMC pathway: MCQ and Clinical exam strategy, study plan review, or your own questions.</p>
-          <div class="session-price">&#8377;1,500</div>
+          <div class="session-price">A$25</div>
           <div class="session-meta session-note">Equivalent to &#8377;1,500 &middot; billed in INR</div>
           <div class="session-meta">30 minutes &middot; Google Meet or Zoom</div>
           <a class="btn btn-primary" href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener" data-session-buy="session-amc">Book AMC session</a>
         </div>
-        <div class="session-card">
+        <div class="session-card" data-cur="INR">
           <h3>NEET PG 1:1 Mentoring</h3>
           <p class="desc">A focused 30-minute call on NEET PG: revision strategy, study plan review, counselling, or your own questions.</p>
           <div class="session-price">&#8377;1,500</div>
-          <div class="session-meta session-note">Equivalent to &#8377;1,500 &middot; billed in INR</div>
+          <div class="session-meta session-note">Billed in INR</div>
           <div class="session-meta">30 minutes &middot; Google Meet or Zoom</div>
           <a class="btn btn-primary" href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener" data-session-buy="session-neetpg">Book NEET PG session</a>
         </div>
-        <div class="session-card">
+        <div class="session-card" data-cur="USD">
           <h3>USMLE 1:1 Mentoring</h3>
           <p class="desc">A focused 30-minute call on your USMLE pathway: Step exam strategy, study plan review, the Match, or your own questions.</p>
-          <div class="session-price">&#8377;1,500</div>
+          <div class="session-price">US$16</div>
           <div class="session-meta session-note">Equivalent to &#8377;1,500 &middot; billed in INR</div>
           <div class="session-meta">30 minutes &middot; Google Meet or Zoom</div>
           <a class="btn btn-primary" href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener" data-session-buy="session-usmle">Book USMLE session</a>
@@ -1067,23 +1068,25 @@
     });
 
     // --- Session currency picker (INR 1,500 base; others are approx. equivalents) ---
-    var sessionRates = {
-      INR: { price: '₹1,500',        note: 'Equivalent to ₹1,500 · billed in INR' },
-      AUD: { price: 'A$22',               note: 'Equivalent to ₹1,500 · billed in INR' },
-      USD: { price: '$16',                note: 'Equivalent to ₹1,500 · billed in INR' },
-      GBP: { price: '£12',           note: 'Equivalent to ₹1,500 · billed in INR' },
-      PKR: { price: 'PKR 4,450',          note: 'Equivalent to ₹1,500 · billed in INR' },
-      BDT: { price: '৳1,950',        note: 'Equivalent to ₹1,500 · billed in INR' },
-      PHP: { price: '₱940',          note: 'Equivalent to ₹1,500 · billed in INR' },
-      NGN: { price: '₦22,000',       note: 'Equivalent to ₹1,500 · billed in INR' },
-      ZAR: { price: 'R300',               note: 'Equivalent to ₹1,500 · billed in INR' }
+    var sessionRates = {   // approximate, at the 19 Dec 2026 rate
+      INR: { price: '₹1,500', note: 'Billed in INR' },
+      AUD: { price: 'A$25', note: 'Equivalent to ₹1,500 · billed in INR' },
+      USD: { price: 'US$16', note: 'Equivalent to ₹1,500 · billed in INR' },
+      GBP: { price: '£13', note: 'Equivalent to ₹1,500 · billed in INR' },
+      PKR: { price: 'PKR 4,500', note: 'Equivalent to ₹1,500 · billed in INR' },
+      BDT: { price: '৳2,020', note: 'Equivalent to ₹1,500 · billed in INR' },
+      PHP: { price: '₱1,040', note: 'Equivalent to ₹1,500 · billed in INR' },
+      NGN: { price: '₦22,500', note: 'Equivalent to ₹1,500 · billed in INR' },
+      ZAR: { price: 'R290', note: 'Equivalent to ₹1,500 · billed in INR' }
     };
     var currencyPicker = document.getElementById('currencyPicker');
     if(currencyPicker){
       currencyPicker.addEventListener('change', function(){
-        var r = sessionRates[currencyPicker.value];
-        document.querySelectorAll('.session-price').forEach(function(el){ el.textContent = r.price; });
-        document.querySelectorAll('.session-note').forEach(function(el){ el.textContent = r.note; });
+        document.querySelectorAll('.session-card[data-cur]').forEach(function(card){
+          var r = sessionRates[currencyPicker.value === 'auto' ? card.dataset.cur : currencyPicker.value];
+          card.querySelector('.session-price').textContent = r.price;
+          card.querySelector('.session-note').textContent = r.note;
+        });
       });
     }
 
