@@ -605,9 +605,9 @@
       </div>
 
         <div class="currency-select">
-          <label for="currencyPicker">Choose your currency</label>
+          <label for="currencyPicker">Show all prices in</label>
           <select id="currencyPicker">
-            <option value="auto">By pathway &middot; A$ &middot; &#8377; &middot; US$</option>
+            <option value="pathway">By pathway &middot; A$ &middot; &#8377; &middot; US$</option>
             <optgroup label="Pathway countries">
               <option value="INR">India &middot; &#8377; INR</option>
               <option value="AUD">Australia &middot; A$ AUD</option>
@@ -615,11 +615,17 @@
             </optgroup>
             <optgroup label="Europe">
               <option value="GBP">UK &middot; &pound; GBP</option>
+              <option value="EUR">Europe &middot; &euro; EUR</option>
+            </optgroup>
+            <optgroup label="Americas &amp; Pacific">
+              <option value="CAD">Canada &middot; C$ CAD</option>
+              <option value="NZD">New Zealand &middot; NZ$ NZD</option>
             </optgroup>
             <optgroup label="Asia">
               <option value="PKR">Pakistan &middot; PKR</option>
               <option value="BDT">Bangladesh &middot; &#2547; BDT</option>
               <option value="PHP">Philippines &middot; &#8369; PHP</option>
+              <option value="AED">UAE &middot; AED</option>
             </optgroup>
             <optgroup label="Africa">
               <option value="NGN">Nigeria &middot; &#8358; NGN</option>
@@ -760,7 +766,8 @@
           <span class="panel-country">Australia &middot; USA</span>
           <h3>AMC &amp; USMLE Pathway Playbook</h3>
           <p class="desc">A structured guide to the AMC CAT MCQ and USMLE Step exams — blueprint breakdown, high-yield topics, and a week-by-week study plan.</p>
-          <div class="ebook-price">&#8377;499</div>
+          <div class="ebook-price" data-inr="499">&#8377;499</div>
+          <div class="ebook-note ebook-bill" hidden></div>
           <div class="ebook-note">Instant PDF download after payment</div>
           <a class="btn btn-primary" href="#contact" data-ebook-buy="amc-usmle-playbook">Buy Now</a>
         </div>
@@ -770,13 +777,14 @@
           <span class="panel-country">India</span>
           <h3>NEET PG Strategy Guide</h3>
           <p class="desc">A revision and strategy guide for NEET PG — subject-wise weightage, last-mile revision checklists, and exam-day tactics.</p>
-          <div class="ebook-price">&#8377;399</div>
+          <div class="ebook-price" data-inr="399">&#8377;399</div>
+          <div class="ebook-note ebook-bill" hidden></div>
           <div class="ebook-note">Instant PDF download after payment</div>
           <a class="btn btn-primary" href="#contact" data-ebook-buy="neetpg-strategy">Buy Now</a>
         </div>
 
       </div>
-      <p class="ebook-note" style="margin-top:22px; text-align:center;">E-book prices are shown in INR. Message us on <a href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener">Telegram</a> for other currencies or bulk access.</p>
+      <p class="ebook-note" style="margin-top:22px; text-align:center;">E-books and 1:1 sessions are billed in INR (&#8377;); other currencies are approximate equivalents. Mock exams and notes are charged in the currency you pick. Message us on <a href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener">Telegram</a> for other currencies or bulk access.</p>
     </div>
   </section>
 
@@ -1106,29 +1114,6 @@
       });
     });
 
-    // --- Session currency picker (INR 1,500 base; others are approx. equivalents) ---
-    var sessionRates = {   // approximate, at the 19 Dec 2026 rate
-      INR: { price: '₹1,500', note: 'Billed in INR' },
-      AUD: { price: 'A$25', note: 'Equivalent to ₹1,500 · billed in INR' },
-      USD: { price: 'US$16', note: 'Equivalent to ₹1,500 · billed in INR' },
-      GBP: { price: '£13', note: 'Equivalent to ₹1,500 · billed in INR' },
-      PKR: { price: 'PKR 4,500', note: 'Equivalent to ₹1,500 · billed in INR' },
-      BDT: { price: '৳2,020', note: 'Equivalent to ₹1,500 · billed in INR' },
-      PHP: { price: '₱1,040', note: 'Equivalent to ₹1,500 · billed in INR' },
-      NGN: { price: '₦22,500', note: 'Equivalent to ₹1,500 · billed in INR' },
-      ZAR: { price: 'R290', note: 'Equivalent to ₹1,500 · billed in INR' }
-    };
-    var currencyPicker = document.getElementById('currencyPicker');
-    if(currencyPicker){
-      currencyPicker.addEventListener('change', function(){
-        document.querySelectorAll('.session-card[data-cur]').forEach(function(card){
-          var r = sessionRates[currencyPicker.value === 'auto' ? card.dataset.cur : currencyPicker.value];
-          card.querySelector('.session-price').textContent = r.price;
-          card.querySelector('.session-note').textContent = r.note;
-        });
-      });
-    }
-
     // --- Mock exam price (A$210 base; other currencies are rounded equivalents at the 18 Dec 2026 rate) ---
     var mockPrices = {
       AUD: ['A$', 210],      USD: ['$', 135],       GBP: ['£', 106],       EUR: ['€', 126],
@@ -1155,6 +1140,23 @@
       if(/^America\//.test(tz) || /^US\//.test(tz)) return 'USD';
       return 'AUD';
     }
+    // One currency choice for every price on the page (mock exams, notes, 1:1 sessions, e-books)
+    var currencyPicker = document.getElementById('currencyPicker');
+    var curNow = 'AUD';
+    var renderMock = function(){}, renderNotes = function(){}, renderSessions = function(){}, renderEbooks = function(){};
+    function startCurrency(){
+      var saved = null;
+      try{ saved = localStorage.getItem('gha-cur'); }catch(e){}
+      return (saved && mockPrices.hasOwnProperty(saved)) ? saved : nativeCurrency();
+    }
+    function setCurrency(code, from){
+      curNow = code;
+      try{ localStorage.setItem('gha-cur', code); }catch(e){}
+      [document.getElementById('mxCurrency'), document.getElementById('ntCurrency'), currencyPicker].forEach(function(sel){
+        if(sel && sel !== from) sel.value = code;
+      });
+      renderMock(); renderNotes(); renderSessions(); renderEbooks();
+    }
     var mxCurrency = document.getElementById('mxCurrency');
     if(mxCurrency){
       Object.keys(mockPrices).forEach(function(code){
@@ -1170,16 +1172,15 @@
           : 'Approximate equivalent of A$210. You see the exact amount before you pay.';
         upi.hidden = !inIndia || mxCurrency.value === 'INR';
       };
-      var guess = nativeCurrency(), inIndia = false, upi = document.getElementById('mxUpi');   // own currency first, A$ if unknown
+      var guess = startCurrency(), inIndia = false, upi = document.getElementById('mxUpi');   // own currency first, A$ if unknown
       try{ inIndia = /Asia\/(Kolkata|Calcutta)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); }catch(e){}
-      try{ var saved = localStorage.getItem('gha-mock-cur'); if(mockPrices.hasOwnProperty(saved)) guess = saved; }catch(e){}
       var pick = function(){
-        try{ localStorage.setItem('gha-mock-cur', mxCurrency.value); }catch(e){}
-        showMock();
+        setCurrency(mxCurrency.value, mxCurrency);
       };
       upi.addEventListener('click', function(){ mxCurrency.value = 'INR'; pick(); });
       mxCurrency.value = guess;
       mxCurrency.addEventListener('change', pick);
+      renderMock = showMock;
       showMock();
     }
 
@@ -1196,9 +1197,8 @@
       Object.keys(notesPrices).forEach(function(code){
         var o = document.createElement('option'); o.value = code; o.textContent = mockNames[code]; ntCurrency.appendChild(o);
       });
-      var ntUpi = document.getElementById('ntUpi'), ntInIndia = false, ntGuess = nativeCurrency();
+      var ntUpi = document.getElementById('ntUpi'), ntInIndia = false, ntGuess = startCurrency();
       try{ ntInIndia = /Asia\/(Kolkata|Calcutta)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); }catch(e){}
-      try{ var ntSaved = localStorage.getItem('gha-notes-cur'); if(notesPrices.hasOwnProperty(ntSaved)) ntGuess = ntSaved; }catch(e){}
       var showNotes = function(){
         var p = notesPrices[ntCurrency.value];
         document.getElementById('ntAmt').textContent = p[0] + p[1].toLocaleString('en-US');
@@ -1206,14 +1206,64 @@
         ntUpi.hidden = !ntInIndia || ntCurrency.value === 'INR';
       };
       var pickNotes = function(){
-        try{ localStorage.setItem('gha-notes-cur', ntCurrency.value); }catch(e){}
-        showNotes();
+        setCurrency(ntCurrency.value, ntCurrency);
       };
       ntUpi.addEventListener('click', function(){ ntCurrency.value = 'INR'; pickNotes(); });
       ntCurrency.value = ntGuess;
       ntCurrency.addEventListener('change', pickNotes);
+      renderNotes = showNotes;
       showNotes();
     }
+
+
+    // --- 1:1 session prices (INR 1,500 base; others are approximate equivalents, billed in INR) ---
+    var sessionRates = {   // approximate, at the 19 Dec 2026 rate
+      INR: { price: '₹1,500', note: 'Billed in INR' },
+      AUD: { price: 'A$25', note: 'Equivalent to ₹1,500 · billed in INR' },
+      USD: { price: 'US$16', note: 'Equivalent to ₹1,500 · billed in INR' },
+      GBP: { price: '£13', note: 'Equivalent to ₹1,500 · billed in INR' },
+      EUR: { price: '€15', note: 'Equivalent to ₹1,500 · billed in INR' },
+      CAD: { price: 'C$23', note: 'Equivalent to ₹1,500 · billed in INR' },
+      NZD: { price: 'NZ$30', note: 'Equivalent to ₹1,500 · billed in INR' },
+      AED: { price: 'AED 59', note: 'Equivalent to ₹1,500 · billed in INR' },
+      PKR: { price: 'PKR 4,500', note: 'Equivalent to ₹1,500 · billed in INR' },
+      BDT: { price: '৳2,020', note: 'Equivalent to ₹1,500 · billed in INR' },
+      PHP: { price: '₱1,040', note: 'Equivalent to ₹1,500 · billed in INR' },
+      NGN: { price: '₦22,500', note: 'Equivalent to ₹1,500 · billed in INR' },
+      ZAR: { price: 'R290', note: 'Equivalent to ₹1,500 · billed in INR' }
+    };
+    renderSessions = function(){
+      if(!currencyPicker) return;
+      document.querySelectorAll('.session-card[data-cur]').forEach(function(card){
+        var r = sessionRates[currencyPicker.value === 'pathway' ? card.dataset.cur : currencyPicker.value];
+        card.querySelector('.session-price').textContent = r.price;
+        card.querySelector('.session-note').textContent = r.note;
+      });
+    };
+    if(currencyPicker){
+      currencyPicker.value = startCurrency();
+      renderSessions();
+      currencyPicker.addEventListener('change', function(){
+        if(currencyPicker.value === 'pathway') renderSessions(); else setCurrency(currencyPicker.value, currencyPicker);
+      });
+    }
+
+    // --- E-book prices (INR base; others are approximate equivalents, billed in INR) ---
+    var perInr = { AUD:.0168, USD:.0108, GBP:.00848, EUR:.01008, CAD:.0156, NZD:.02024, PKR:2.992, BDT:1.344, PHP:.696, NGN:14.96, ZAR:.1912, AED:.0396 };
+    function fromInr(inr, code){
+      var v = inr * perInr[code], two = /^(AUD|USD|GBP|EUR|CAD|NZD)$/.test(code);
+      v = v >= 1000 ? Math.round(v / 10) * 10 : (v >= 100 || !two) ? Math.round(v) : Math.round(v * 100) / 100;
+      return mockPrices[code][0] + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+    }
+    renderEbooks = function(){
+      document.querySelectorAll('.ebook-price[data-inr]').forEach(function(p){
+        var inr = +p.dataset.inr, bill = p.parentNode.querySelector('.ebook-bill');
+        p.textContent = curNow === 'INR' ? '₹' + inr.toLocaleString('en-IN') : '≈ ' + fromInr(inr, curNow);
+        bill.textContent = 'Equivalent to ₹' + inr + ' · billed in INR';
+        bill.hidden = curNow === 'INR';
+      });
+    };
+    curNow = startCurrency(); renderEbooks();
 
     // --- Contact form ---
     var form = document.getElementById('inquiryForm');
@@ -1800,7 +1850,7 @@
     document.querySelectorAll('[data-ebook-buy]').forEach(function(a){
       a.addEventListener('click', function(e){
         var card = a.closest('.ebook-card');
-        buy(e, card.querySelector('h3').textContent + ' (' + card.querySelector('.ebook-price').textContent + ')');
+        buy(e, card.querySelector('h3').textContent + ' (₹' + card.querySelector('.ebook-price').dataset.inr + ')');
       });
     });
     document.querySelectorAll('[data-session-buy]').forEach(function(btn){
