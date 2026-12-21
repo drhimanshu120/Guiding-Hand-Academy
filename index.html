@@ -177,10 +177,17 @@
   .prod-best{border-color:rgba(22,115,214,.5); background:linear-gradient(180deg,#fff,#F3F8FF); box-shadow:0 18px 44px rgba(22,115,214,.16);}
   .prod-badge{position:absolute; top:-12px; right:20px; font:700 11px var(--font-body); letter-spacing:.14em; text-transform:uppercase; padding:6px 12px; border-radius:999px; color:#3A2A00; background:linear-gradient(135deg,#FFE9A3,#E8B93F);}
   .prod-fine{margin-top:20px; text-align:center;}
-  .prod-story{display:grid; grid-template-columns:1fr 1fr; column-gap:48px; margin:0 0 30px;}
-  .prod-story h4{grid-column:1 / -1; font-size:22px; line-height:1.3;}
-  .prod-story p{color:var(--muted); margin-top:14px; font-size:16.5px; line-height:1.65;}
-  @media (max-width:900px){ .prod-story{grid-template-columns:1fr;} .prod-story h4{font-size:20px;} .prod-story p{font-size:15.5px;} }
+  .prod-offer{position:relative; margin:0 0 34px; padding:34px 34px 28px; border-radius:22px; color:#fff; background:linear-gradient(135deg,#0E1630 0%,#1B2A5C 60%,#1673D6 140%); box-shadow:0 24px 60px rgba(14,22,48,.28); overflow:hidden;}
+  .prod-offer-badge{display:inline-block; font:700 11.5px var(--font-body); letter-spacing:.14em; text-transform:uppercase; padding:6px 12px; border-radius:999px; color:#3A2A00; background:linear-gradient(135deg,#FFE9A3,#E8B93F);}
+  .prod-offer h4{font-size:clamp(26px,3.4vw,38px); line-height:1.15; margin-top:16px; color:#fff;}
+  .prod-offer-sub{margin-top:14px; max-width:70ch; font-size:17px; line-height:1.6; color:rgba(255,255,255,.82);}
+  .prod-offer-tiles{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:24px;}
+  .prod-offer-tiles div{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); border-radius:14px; padding:18px 18px 20px; display:flex; flex-direction:column; gap:8px;}
+  .prod-offer-tiles strong{font-size:17px; color:#FFE9A3;}
+  .prod-offer-tiles span{font-size:14.5px; line-height:1.55; color:rgba(255,255,255,.82);}
+  .prod-offer-save{margin-top:22px; font-size:16px; color:rgba(255,255,255,.88);}
+  .prod-offer-save b{color:#FFE9A3;}
+  @media (max-width:900px){ .prod-offer{padding:26px 20px 22px;} .prod-offer-tiles{grid-template-columns:1fr;} .prod-offer-sub{font-size:15.5px;} }
   .prod-subjects{margin-top:30px; background:#fff; border:1px solid var(--line); border-radius:18px; padding:24px 26px; box-shadow:var(--shadow);}
   .prod-subjects h4{font-size:18px;}
   .prod-subjects ul{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:8px;}
@@ -550,10 +557,16 @@
             <select id="prCurrency"></select>
           </div>
         </div>
-        <div class="prod-story">
-          <h4>Finding good AMC MCQ study material is harder than it should be.</h4>
-          <p>If you are an international medical graduate preparing for the AMC MCQ, you know the problem. The material is scattered across books, forums and half-finished question banks, much of it written for other exams, and nobody tells you what is actually worth your time. You end up paying for several resources, each covering a little, and still wondering what you have missed.</p>
-          <p>We have put it all in one place: every subject in a single set, with practice questions and explained answers, kept up to date, and readable on any device. You do not need to spend heavily to prepare well. This is a complete, up-to-date resource at an affordable price, so you can spend your hours studying instead of searching and your money on getting through the exam, not on piecing the material together.</p>
+        <div class="prod-offer">
+          <span class="prod-offer-badge">+3 months free access</span>
+          <h4>Stop hunting for AMC MCQ material. Start studying.</h4>
+          <p class="prod-offer-sub">Good AMC MCQ material is scattered across books, forums and half-finished question banks, and much of it was written for other exams. We put everything in one place, so you can stop searching and put your time into studying.</p>
+          <div class="prod-offer-tiles">
+            <div><strong>Every subject, one place</strong><span>A single set with practice questions and answers. No more piecing it together from five different sources.</span></div>
+            <div><strong>Always up to date</strong><span>Kept up to date with the latest updates, and readable on any device, any time.</span></div>
+            <div><strong>Easy on your wallet</strong><span>You do not need to spend heavily to prepare well. A complete resource at an affordable price, with 3 extra months of access free.</span></div>
+          </div>
+          <p class="prod-offer-save"><b>Get the notes and mock exams together and save <span id="prOfferSave">A$100</span>.</b> Everything you need for exam day, in one purchase.</p>
         </div>
         <div class="prod-grid">
 
@@ -1216,6 +1229,7 @@
         document.getElementById('prBundleAmt').textContent = money(c, bundlePrices[c]);
         var save = notesPrices[c][1] + mockPrices[c][1] - bundlePrices[c];
         document.getElementById('prSave').textContent = 'Save ' + money(c, save) + ' compared with buying them separately';
+        document.getElementById('prOfferSave').textContent = money(c, save);
         var note = document.getElementById('prNote');
         note.firstChild.textContent = (c === 'AUD' ? 'Priced in Australian dollars. ' : 'Other currencies are approximate equivalents of the Australian dollar prices; you see the exact amount before you pay. ') +
           'Mock exams and notes are charged in the currency you pick. 1:1 sessions are billed in INR (\u20B9), with approximate equivalents shown. Message us on ';
