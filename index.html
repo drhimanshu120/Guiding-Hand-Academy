@@ -1001,7 +1001,10 @@
       <button class="btn btn-primary" type="button" id="payNow">Pay securely</button>
       <p class="auth-sub" style="font-size:12.5px; margin-top:12px;">Your card and bank details go straight to Razorpay &mdash; we never see them.</p>
     </div>
-    <div id="payManual">
+    <div id="payChecking" hidden>
+      <p class="auth-sub">Getting your secure payment ready&hellip;</p>
+    </div>
+    <div id="payManual" hidden>
       <p class="auth-sub">Online payment is not switched on yet. Message us on Telegram and mention your account email:</p>
       <p class="auth-sub" data-who></p>
       <a class="btn btn-primary" href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener">Continue on Telegram</a>
@@ -1416,12 +1419,17 @@
         .then(null, function(){ return false; });
     }
     function usePayView(item){
-      var online = document.getElementById('payOnline'), manual = document.getElementById('payManual');
-      online.hidden = true; manual.hidden = false;       // Telegram until we know online payment works
+      var online = document.getElementById('payOnline'), manual = document.getElementById('payManual'), checking = document.getElementById('payChecking');
       var key = productOf(item);
-      if(!user || !key) return;
+      online.hidden = true;
+      if(!user || !key){ checking.hidden = true; manual.hidden = false; return; }
+      if(payReady[key]){ document.getElementById('payNote').textContent = PRODUCTS[key].note; checking.hidden = true; manual.hidden = true; online.hidden = false; return; }
+      manual.hidden = true; checking.hidden = false;      // a short "getting ready" message, Telegram only if online payment is really unavailable
       checkPay(key).then(function(ok){
-        if(ok && pending() === item){ document.getElementById('payNote').textContent = PRODUCTS[key].note; online.hidden = false; manual.hidden = true; }
+        if(pending() !== item) return;
+        checking.hidden = true;
+        if(ok){ document.getElementById('payNote').textContent = PRODUCTS[key].note; online.hidden = false; manual.hidden = true; }
+        else manual.hidden = false;
       });
     }
     function loadCheckout(){
@@ -1525,6 +1533,7 @@
       document.querySelectorAll('[data-auth-open]').forEach(function(b){
         b.textContent = user ? 'My dashboard' : 'Log in / Sign up';
       });
+      if(user) ['amc-notes','mock6','session-amc','session-usmle'].forEach(function(k){ checkPay(k); });   // warm up, so Buy opens straight to Pay
     }
 
     var dashList = document.getElementById('dashList');
