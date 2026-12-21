@@ -36,6 +36,10 @@
   .center{text-align:center;padding:50px 10px;color:var(--muted)}
   .until{display:inline-block;background:#E3F4EC;color:#17694B;font-weight:600;font-size:.85rem;border-radius:999px;padding:4px 12px;margin-bottom:10px}
   .until.soon{background:#FBEFD6;color:#7A5410}
+  details.alertbox{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+  details.alertbox summary{cursor:pointer;font-weight:600}
+  table.alerts{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+  table.alerts th,table.alerts td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);word-break:break-word}
   .search{width:100%;max-width:340px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;font:inherit;margin:6px 0 18px;-webkit-user-select:text;user-select:text}
   .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .scard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -185,10 +189,11 @@
     var days = until ? Math.round((toDate(until) - new Date().setHours(0,0,0,0)) / 86400000) : null;
     var chip = el('span',{class:'until' + (days !== null && days <= 30 ? ' soon' : ''), text: until ? 'Access until ' + niceDate(until) + ' · ' + days + ' days left' : 'Access with no end date'});
     var search = el('input',{class:'search',type:'search',placeholder:'Search a subject…','aria-label':'Search a subject'});
-    card([chip, el('h1',{text:'AMC MCQ Notes & Resource Material'}),
+    var libCard = card([chip, el('h1',{text:'AMC MCQ Notes & Resource Material'}),
       el('p',{class:'sub',text:'27 subjects, each with notes and practice questions. Tap a subject to read.'}),
       el('div',{class:'note',text:'These notes are for your own study and are view-only. Downloading, printing and sharing are switched off, and your email is printed across every page.'}),
       search, grid]);
+    showAlerts(libCard);
     client.storage.from(BUCKET).download('manifest.json').then(function(r){
       if(r.error) throw r.error;
       return r.data.text();
@@ -214,8 +219,34 @@
     });
   }
 
+  /* ---------- owner only: who tried to screenshot, print or save ---------- */
+  function showAlerts(host){
+    client.rpc('notes_alerts_list').then(function(r){
+      var d = r && r.data;
+      if(!d || !d.recent) return;                        // students get nothing back
+      var rows = d.recent;
+      var people = el('p',{class:'sub',text: d.people.length
+        ? d.people.slice(0, 8).map(function(x){ return x.email + ' (' + x.n + ')'; }).join(' · ')
+        : 'No attempts so far.'});
+      var table = el('table',{class:'alerts'},[el('thead',{},[el('tr',{},[el('th',{text:'When'}), el('th',{text:'Student'}), el('th',{text:'What'}), el('th',{text:'Subject file'})])]),
+        el('tbody',{}, rows.map(function(a){
+          return el('tr',{},[el('td',{text:new Date(a.at).toLocaleString()}), el('td',{text:a.email || ''}), el('td',{text:ALERT_TEXT[a.kind] || a.kind}), el('td',{text:a.doc || ''})]);
+        }))]);
+      var box = el('details',{class:'alertbox'},[el('summary',{text:'Owner only: attempts to screenshot, print or save (' + rows.length + ' recent)'}), people, rows.length ? table : document.createTextNode('')]);
+      var anchor = host.querySelector('.search'); if(anchor) host.insertBefore(box, anchor); else host.appendChild(box);
+    }).then(null, function(){});
+  }
+
   /* ---------- protection (a deterrent: no website can block screenshots outright) ---------- */
-  var guardOn = false, resumeTimer = null;
+  var guardOn = false, resumeTimer = null, openFile = null, lastReport = {};
+  var ALERT_TEXT = { screenshot_key:'Screenshot key pressed', print_attempt:'Tried to print', save_attempt:'Tried to save the page', devtools_key:'Tried to open developer tools' };
+  function report(kind){
+    if(!user || !current) return;
+    var now = Date.now();
+    if(lastReport[kind] && now - lastReport[kind] < 15000) return;
+    lastReport[kind] = now;
+    try{ client.rpc('notes_report', { p_kind: kind, p_doc: openFile, p_device: deviceId() }).then(function(){}, function(){}); }catch(e){}
+  }
   function pause(ms){ if(!current) return; document.body.classList.add('paused'); if(ms){ clearTimeout(resumeTimer); resumeTimer = setTimeout(resume, ms); } }
   function resume(){ if(document.hasFocus() && !document.hidden) document.body.classList.remove('paused'); }
   function guard(){
@@ -226,11 +257,18 @@
     document.addEventListener('keydown', function(e){
       var k = String(e.key || '').toLowerCase();
       if((e.ctrlKey || e.metaKey) && 'spcaxu'.indexOf(k) > -1 && k.length === 1 && e.target.tagName !== 'INPUT') e.preventDefault();
-      if(k === 'f12' || (e.ctrlKey && e.shiftKey && 'ijc'.indexOf(k) > -1 && k.length === 1)) e.preventDefault();
-      if(k === 'printscreen' || (e.metaKey && e.shiftKey) || (e.ctrlKey && e.shiftKey && k === 's')){ pause(3500); try{ navigator.clipboard.writeText(' '); }catch(x){} }
+      if(k === 'f12' || (e.ctrlKey && e.shiftKey && 'ijc'.indexOf(k) > -1 && k.length === 1)){ e.preventDefault(); report('devtools_key'); }
+      if(k === 'printscreen' || (e.metaKey && e.shiftKey) || (e.ctrlKey && e.shiftKey && k === 's')){
+        pause(3500); try{ navigator.clipboard.writeText(' '); }catch(x){}
+        if(k === 'printscreen' || (e.metaKey && e.shiftKey && (/^Digit[3-6]$/.test(e.code || '') || k === 's')) || (e.ctrlKey && e.shiftKey && k === 's')) report('screenshot_key');
+      }
+      if((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey){
+        if(k === 'p') report('print_attempt');
+        if(k === 's') report('save_attempt');
+      }
     });
     document.addEventListener('keyup', function(e){
-      if(String(e.key).toLowerCase() === 'printscreen'){ pause(2500); try{ navigator.clipboard.writeText(' '); }catch(x){} }
+      if(String(e.key).toLowerCase() === 'printscreen'){ pause(2500); try{ navigator.clipboard.writeText(' '); }catch(x){} report('screenshot_key'); }
     });
     window.addEventListener('blur', function(){ pause(); });
     window.addEventListener('focus', function(){ resume(); });
@@ -284,6 +322,7 @@
   }
 
   function openReader(title, file, take){
+    openFile = file;
     guard();
     closeReader();
     var st = current = { dead:false, zoom:1, rendered:{}, visible:{}, tok:{}, cur:1, pdf:null, io:null, pg:[] };
