@@ -36,6 +36,8 @@
   .center{text-align:center;padding:50px 10px;color:var(--muted)}
   .until{display:inline-block;background:#E3F4EC;color:#17694B;font-weight:600;font-size:.85rem;border-radius:999px;padding:4px 12px;margin-bottom:10px}
   .until.soon{background:#FBEFD6;color:#7A5410}
+  ul.terms{margin:0 0 16px;padding-left:20px;color:var(--muted)} ul.terms li{margin:6px 0}
+  label.agree{display:block;margin:0 0 14px;cursor:pointer} label.agree input{width:18px;height:18px;vertical-align:-3px}
   .search{width:100%;max-width:340px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;font:inherit;margin:6px 0 18px;-webkit-user-select:text;user-select:text}
   .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .scard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -104,6 +106,42 @@
   function toDate(t){ var p = t.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
   function niceDate(t){ return toDate(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}); }
 
+  /* ---------- one device at a time + speed limit (enforced by the database) ---------- */
+  function deviceId(){
+    var d = null;
+    try{ d = localStorage.getItem('gha-notes-dev'); }catch(e){}
+    if(!d){
+      d = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      try{ localStorage.setItem('gha-notes-dev', d); }catch(e){}
+    }
+    return d;
+  }
+  var tookDevice = false, docCache = [];
+  var WHY = {
+    other_device: 'Your account is open on another device. The notes can be read on one device at a time.',
+    too_many_devices: 'Your account has been moved between devices too many times today. Please try again tomorrow, or message us on Telegram.',
+    slow_down: 'You are opening files faster than anyone can read them. Please wait 10 minutes and try again.',
+    daily_limit: 'You have reached today\u2019s limit for opening files. Please try again tomorrow.',
+    no_access: 'Your access to the notes has ended or is not active.',
+    login: 'Please log in again.'
+  };
+  function fetchDoc(file, take){
+    for(var i = 0; i < docCache.length; i++){
+      if(docCache[i].file === file) return Promise.resolve(docCache[i].buf.slice(0));
+    }
+    return client.rpc('notes_open', { p_doc: file, p_device: deviceId(), p_take: !!take }).then(function(r){
+      if(r.error) throw new Error('error');
+      if(r.data !== 'ok') throw new Error(r.data);
+      return client.storage.from(BUCKET).download(file);
+    }).then(function(r){
+      if(r.error) throw new Error('error');
+      return r.data.arrayBuffer();
+    }).then(function(buf){
+      docCache.unshift({ file: file, buf: buf }); docCache.length = Math.min(docCache.length, 3);
+      return buf.slice(0);
+    });
+  }
+
   /* ---------- start ---------- */
   function init(){
     client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -119,11 +157,20 @@
         if(!live.length) return showNoAccess((res.data || []).length > 0);
         var until = live.some(function(p){ return !p.valid_until; }) ? null
           : live.map(function(p){ return p.valid_until; }).sort().pop();
-        return showLibrary(until);
+        if(tookDevice) return showLibrary(until);
+        return client.rpc('notes_open', { p_doc: null, p_device: deviceId(), p_take: true }).then(function(t){
+          if(t.data === 'too_many_devices') return showMessage(WHY.too_many_devices);
+          tookDevice = true;
+          return showLibrary(until);
+        });
       });
     }).then(null, function(){ fail('Something went wrong while loading. Please refresh the page. If this keeps happening, message us on Telegram.'); });
   }
 
+  function showMessage(text){
+    card([el('h1',{text:'AMC Notes'}), el('p',{class:'sub',text:text}),
+      el('a',{class:'btn ghost',href:'https://t.me/Guidinghandacademy',target:'_blank',rel:'noopener',text:'Message us on Telegram'})]);
+  }
   function showLogin(){
     card([el('h1',{text:'Please log in'}),
       el('p',{class:'sub',text:'The notes are for students with a Guiding Hand Academy account. Log in on the main site, then come back to this page.'}),
@@ -138,8 +185,28 @@
       document.createTextNode(' '), el('a',{class:'btn ghost',href:'https://t.me/Guidinghandacademy',target:'_blank',rel:'noopener',text:'Message us on Telegram'})]);
   }
 
+  /* ---------- terms of use ---------- */
+  function showTerms(done){
+    var box = el('input',{type:'checkbox',id:'agree'});
+    var go = el('button',{class:'btn',type:'button',text:'Continue to the notes',disabled:'disabled',onclick:done});
+    box.addEventListener('change', function(){ if(box.checked) go.removeAttribute('disabled'); else go.setAttribute('disabled','disabled'); });
+    card([el('h1',{text:'Terms of use'}),
+      el('p',{class:'sub',text:'Please read these before you open the notes.'}),
+      el('ul',{class:'terms'},[
+        el('li',{text:'The notes are licensed to you personally, for your own study only.'}),
+        el('li',{text:'Do not copy, photograph, record, share, post or sell them, and do not share your login.'}),
+        el('li',{text:'Your email is printed on every page and your use is logged.'}),
+        el('li',{text:'The notes can be open on one device at a time, and there is a limit on how fast files can be opened.'}),
+        el('li',{text:'Breaking these rules can end your access.'})]),
+      el('label',{class:'agree'},[box, document.createTextNode(' I have read and agree to these terms.')]),
+      el('p',{},[go])]);
+  }
+
   /* ---------- library ---------- */
   function showLibrary(until){
+    var agreed = false;
+    try{ agreed = localStorage.getItem('gha-notes-terms') === '1'; }catch(e){}
+    if(!agreed) return showTerms(function(){ try{ localStorage.setItem('gha-notes-terms','1'); }catch(e){} showLibrary(until); });
     var grid = el('div',{class:'sgrid'},[el('p',{class:'sub',text:'Loading the library…'})]);
     var days = until ? Math.round((toDate(until) - new Date().setHours(0,0,0,0)) / 86400000) : null;
     var chip = el('span',{class:'until' + (days !== null && days <= 30 ? ' soon' : ''), text: until ? 'Access until ' + niceDate(until) + ' · ' + days + ' days left' : 'Access with no end date'});
@@ -242,7 +309,7 @@
     current = null; document.body.classList.remove('paused');
   }
 
-  function openReader(title, file){
+  function openReader(title, file, take){
     guard();
     closeReader();
     var st = current = { dead:false, zoom:1, rendered:{}, visible:{}, tok:{}, cur:1, pdf:null, io:null, pg:[] };
@@ -304,10 +371,7 @@
       go.value = n; st.pg[n - 1].scrollIntoView();
     });
 
-    loadPdfjs().then(function(){ return client.storage.from(BUCKET).download(file); }).then(function(r){
-      if(r.error) throw r.error;
-      return r.data.arrayBuffer();
-    }).then(function(buf){
+    loadPdfjs().then(function(){ return fetchDoc(file, take); }).then(function(buf){
       return window.pdfjsLib.getDocument({ data:new Uint8Array(buf) }).promise;
     }).then(function(pdf){
       if(st.dead){ pdf.destroy(); return; }
@@ -328,11 +392,14 @@
           pagesEl.appendChild(host); st.pg.push(host); st.io.observe(host);
         }
       });
-    }).then(null, function(){
+    }).then(null, function(err){
       if(st.dead) return;
+      var why = WHY[err && err.message];
       clear(app); clear(barSlot);
-      app.appendChild(el('div',{class:'card'},[el('p',{class:'error',text:'This document could not be opened. If your access has ended, you can buy the notes again; otherwise please refresh the page.'}),
-        el('button',{class:'btn ghost',type:'button',text:'← Library',onclick:function(){ closeReader(); init(); }})]));
+      var kids = [el('p',{class:'error',text: why || 'This document could not be opened. If your access has ended, you can buy the notes again; otherwise please refresh the page.'})];
+      if(err && err.message === 'other_device') kids.push(el('button',{class:'btn',type:'button',text:'Use the notes on this device',onclick:function(){ openReader(title, file, true); }}), document.createTextNode(' '));
+      kids.push(el('button',{class:'btn ghost',type:'button',text:'← Library',onclick:function(){ closeReader(); init(); }}));
+      app.appendChild(el('div',{class:'card'},kids));
     });
   }
 })();
