@@ -186,7 +186,7 @@
       var k = String(e.key || '').toLowerCase();
       if((e.ctrlKey || e.metaKey) && 'spcaxu'.indexOf(k) > -1 && k.length === 1 && e.target.tagName !== 'INPUT') e.preventDefault();
       if(k === 'f12' || (e.ctrlKey && e.shiftKey && 'ijc'.indexOf(k) > -1 && k.length === 1)) e.preventDefault();
-      if(k === 'printscreen' || (e.metaKey && e.shiftKey && '345'.indexOf(k) > -1 && k.length === 1)){ pause(2500); try{ navigator.clipboard.writeText(' '); }catch(x){} }
+      if(k === 'printscreen' || (e.metaKey && e.shiftKey) || (e.ctrlKey && e.shiftKey && k === 's')){ pause(3500); try{ navigator.clipboard.writeText(' '); }catch(x){} }
     });
     document.addEventListener('keyup', function(e){
       if(String(e.key).toLowerCase() === 'printscreen'){ pause(2500); try{ navigator.clipboard.writeText(' '); }catch(x){} }
@@ -200,14 +200,12 @@
   /* each page is drawn to a canvas with the student's email burned across it */
   function stamp(ctx, w, h){
     var label = user.email + '  ·  ' + niceDate(iso(new Date()));
+    var size = Math.min(w / 36, (w * 0.8) / (label.length * 0.56));
     ctx.save();
     ctx.translate(w / 2, h / 2); ctx.rotate(-0.5);
-    ctx.globalAlpha = 0.12; ctx.fillStyle = '#0B1226';
-    ctx.font = '600 ' + Math.round(w / 40) + 'px Poppins, Arial, sans-serif';
-    var tw = ctx.measureText(label).width + w / 10, step = w / 6, diag = Math.sqrt(w * w + h * h), row = 0;
-    for(var y = -diag; y < diag; y += step, row++){
-      for(var x = -diag - (row % 2) * tw / 2; x < diag; x += tw) ctx.fillText(label, x, y);
-    }
+    ctx.globalAlpha = 0.11; ctx.fillStyle = '#0B1226'; ctx.textAlign = 'center';
+    ctx.font = '600 ' + Math.round(size) + 'px Poppins, Arial, sans-serif';
+    [-0.3, 0, 0.3].forEach(function(k){ ctx.fillText(label, 0, k * h); });
     ctx.restore();
     ctx.save();
     ctx.globalAlpha = 0.7; ctx.fillStyle = '#0B1226'; ctx.textAlign = 'center';
@@ -247,13 +245,13 @@
   function openReader(title, file){
     guard();
     closeReader();
-    var st = current = { dead:false, zoom:1, rendered:{}, visible:{}, cur:1, pdf:null, io:null, pg:[] };
+    var st = current = { dead:false, zoom:1, rendered:{}, visible:{}, tok:{}, cur:1, pdf:null, io:null, pg:[] };
     var pagesEl = el('div',{class:'pages'}), count = el('span',{class:'pg-of',text:'Loading…'});
     var go = el('input',{type:'number',min:'1',value:'1','aria-label':'Go to page'});
     var back = el('button',{class:'btn ghost small',type:'button',text:'← Library',onclick:function(){ closeReader(); init(); }});
     function setZoom(z){
       st.zoom = Math.max(0.6, Math.min(2.2, z)); pagesEl.style.width = Math.round(st.zoom * 100) + '%';
-      Object.keys(st.rendered).forEach(free);
+      Object.keys(st.rendered).forEach(function(n){ if(st.visible[n]) delete st.rendered[n]; else free(+n); });
       Object.keys(st.visible).forEach(function(n){ draw(+n); });
     }
     clear(barSlot); clear(app);
@@ -263,27 +261,34 @@
     app.appendChild(el('div',{class:'rwrap'},[el('p',{class:'rnote',text:'View-only. Your email is printed on every page.'}), pagesEl]));
     window.scrollTo(0,0);
 
-    function free(n){ var p = st.pg[n - 1]; if(!p) return; var c = p.firstChild; if(c){ c.width = 0; c.height = 0; } delete st.rendered[n]; }
+    function free(n){ var p = st.pg[n - 1]; if(!p) return; var c = p.firstChild; if(c){ c.width = 0; c.height = 0; } delete st.rendered[n]; st.tok[n] = (st.tok[n] || 0) + 1; }
     function draw(n){
-      if(st.dead || st.rendered[n]) return;
+      if(st.dead || st.rendered[n] === true || st.rendered[n] === 'busy') return;
       st.rendered[n] = 'busy';
+      var tok = st.tok[n] = (st.tok[n] || 0) + 1;
       st.pdf.getPage(n).then(function(page){
-        if(st.dead || st.rendered[n] !== 'busy') return;
+        if(st.dead || st.tok[n] !== tok) return;
         var host = st.pg[n - 1], base = page.getViewport({ scale:1 });
-        var cssW = host.clientWidth || 600, dpr = Math.min(window.devicePixelRatio || 1, 2);
-        var vp = page.getViewport({ scale: cssW * dpr / base.width });
-        var canvas = host.firstChild;
+        var cssW = host.clientWidth || 600, dpr = window.devicePixelRatio || 1;
+        // draw well above screen size so pinch-zoom and the zoom buttons stay sharp
+        var px = Math.min(3200, Math.max(1800, cssW * dpr * 1.6));
+        var scale = px / base.width;
+        if(base.width * scale * base.height * scale > 12e6) scale = Math.sqrt(12e6 / (base.width * base.height));
+        var vp = page.getViewport({ scale: scale });
+        var canvas = document.createElement('canvas');
         canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
         host.style.aspectRatio = base.width + ' / ' + base.height;
         var ctx = canvas.getContext('2d');
         return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function(){
-          if(st.dead) return;
-          stamp(ctx, canvas.width, canvas.height); st.rendered[n] = true;
+          if(st.dead || st.tok[n] !== tok){ canvas.width = 0; return; }
+          stamp(ctx, canvas.width, canvas.height);
+          var old = host.firstChild; host.replaceChild(canvas, old); old.width = 0; old.height = 0;
+          st.rendered[n] = true;
         });
-      }).then(null, function(){ delete st.rendered[n]; });
+      }).then(null, function(){ if(st.tok[n] === tok) delete st.rendered[n]; });
     }
     function trim(){
-      Object.keys(st.rendered).forEach(function(n){ if(Math.abs(n - st.cur) > 6) free(+n); });
+      Object.keys(st.rendered).forEach(function(n){ if(!st.visible[n] && Math.abs(n - st.cur) > 3) free(+n); });
     }
     st.onScroll = function(){
       var mid = window.innerHeight / 2, best = st.cur, bestD = 1e9;
