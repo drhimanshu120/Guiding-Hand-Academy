@@ -169,6 +169,7 @@
   .prod-tag{font-family:var(--font-mono); font-size:12px; color:var(--accent-2); letter-spacing:.1em; text-transform:uppercase;}
   .prod-price{font-family:var(--font-display); font-size:38px; font-weight:700; line-height:1.1; color:var(--accent-2); margin-top:4px;}
   .prod-time{font-size:13.5px; color:var(--muted);}
+  .prod-per{font-size:14.5px; font-weight:600; color:var(--accent);}
   .prod-list{list-style:none; margin:6px 0 10px; padding:0; display:grid; gap:8px; font-size:14.5px; color:var(--muted); flex:1; align-content:start;}
   .prod-list li{display:flex; gap:10px; align-items:flex-start;}
   .prod-list li::before{content:"\2713"; flex:none; width:20px; height:20px; border-radius:50%; background:rgba(22,115,214,.12); color:var(--accent); font-size:12px; font-weight:700; display:grid; place-items:center; margin-top:2px;}
@@ -575,6 +576,7 @@
             <h4>AMC MCQ Notes &amp; Practice Questions</h4>
             <div class="prod-price" id="prNotesAmt">A$250</div>
             <div class="prod-time">9 months of access &middot; 6 months + 3 months free</div>
+            <div class="prod-per" id="prNotesPer">Less than &#8377;700 per subject</div>
             <ul class="prod-list">
               <li>All subjects in one place, so there is no hunting across books and forums</li>
               <li>Practice questions with answers, to test yourself as you read</li>
@@ -589,6 +591,7 @@
             <h4>AMC Mock Exams</h4>
             <div class="prod-price" id="prMockAmt">A$210</div>
             <div class="prod-time">2 months of access</div>
+            <div class="prod-per" id="prMockPer">Just A$35 per mock exam</div>
             <ul class="prod-list">
               <li>6 full-length, 150-question adaptive mock exams</li>
               <li>Estimated 0&ndash;500 score with a likely range</li>
@@ -614,9 +617,8 @@
 
         </div>
         <div class="prod-subjects">
-          <h4>What the notes cover: all 27 subjects, in one set</h4>
+          <h4>What the notes cover</h4>
           <ul><li>Aboriginal Health</li><li>Biostatistics</li><li>Breast</li><li>Dermatology</li><li>ED &amp; Trauma</li><li>ENT</li><li>Endocrinology</li><li>Ethics</li><li>GIT</li><li>Gynaecology</li><li>Haematology</li><li>Hepatobiliary System</li><li>Infectious Diseases</li><li>Nephrology &amp; Urology</li><li>Neurology</li><li>Obstetrics</li><li>Ophthalmology</li><li>Orthopaedic</li><li>Pediatrics</li><li>Psychiatry</li><li>Radiology</li><li>Respiratory Medicine</li><li>Rheumatology</li><li>Surgery</li><li>Thyroid</li><li>Toxicology</li><li>Vascular Surgery</li></ul>
-          <p>Practice questions with explained answers are included for 24 of the 27 subjects. About 1,800 pages in all.</p>
         </div>
         <p class="ebook-note prod-fine" id="prNote">Priced in Australian dollars. Mock exams and notes are charged in the currency you pick. 1:1 sessions are billed in INR (&#8377;), with approximate equivalents shown. Message us on <a href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener">Telegram</a> for other currencies or bulk access.</p>
       </div>
@@ -664,7 +666,7 @@
           </div>
           <div class="mx-amt" id="mxAmt">A$210</div>
           <div class="mx-per" id="mxPer">About A$35 per mock exam</div>
-          <button type="button" class="mx-upi" id="mxUpi" hidden>In India? Pay &#8377;12,500 by UPI</button>
+          <button type="button" class="mx-upi" id="mxUpi" hidden>In India? Pay &#8377;12,000 by UPI</button>
           <ul class="mx-list">
             <li>6 complete 150-question mock exams</li>
             <li>Adaptive engine, with an estimated 0&ndash;500 score and likely range</li>
@@ -1140,7 +1142,7 @@
     // --- Mock exam price (A$210 base; other currencies are rounded equivalents at the 18 Dec 2026 rate) ---
     var mockPrices = {
       AUD: ['A$', 210],      USD: ['$', 135],       GBP: ['£', 106],       EUR: ['€', 126],
-      CAD: ['C$', 195],      NZD: ['NZ$', 253],     INR: ['₹', 12500],     PKR: ['PKR ', 37400],
+      CAD: ['C$', 195],      NZD: ['NZ$', 253],     INR: ['₹', 12000],     PKR: ['PKR ', 37400],
       BDT: ['৳', 16800],     PHP: ['₱', 8700],      NGN: ['₦', 187000],    ZAR: ['R', 2390],
       AED: ['AED ', 495]
     };
@@ -1189,10 +1191,10 @@
       var showMock = function(){
         var p = mockPrices[mxCurrency.value];
         document.getElementById('mxAmt').textContent = p[0] + fmt(p[1]);
-        document.getElementById('mxPer').textContent = mxCurrency.value === 'AUD' ? 'Just A$35 per mock exam' : 'Equivalent to A$210 · about ' + p[0] + fmt(p[1] / 6) + ' per mock exam';
+        document.getElementById('mxPer').textContent = mxCurrency.value === 'AUD' ? 'Just A$35 per mock exam' : mxCurrency.value === 'INR' ? 'About ' + p[0] + fmt(p[1] / 6) + ' per mock exam' : 'Equivalent to A$210 · about ' + p[0] + fmt(p[1] / 6) + ' per mock exam';
         document.getElementById('mxNote').textContent = mxCurrency.value === 'AUD'
           ? 'Priced in Australian dollars.'
-          : 'Approximate equivalent of A$210. You see the exact amount before you pay.';
+          : mxCurrency.value === 'INR' ? 'Priced in Indian rupees.' : 'Approximate equivalent of A$210. You see the exact amount before you pay.';
         upi.hidden = !inIndia || mxCurrency.value === 'INR';
       };
       var guess = startCurrency(), inIndia = false, upi = document.getElementById('mxUpi');   // own currency first, A$ if unknown
@@ -1211,11 +1213,11 @@
     // --- AMC study material prices (same rounded equivalents the payment function charges) ---
     var notesPrices = {
       AUD: ['A$', 250],  USD: ['$', 161],   GBP: ['£', 126],   EUR: ['€', 150],
-      CAD: ['C$', 232],  NZD: ['NZ$', 301], INR: ['₹', 14900], PKR: ['PKR ', 44500],
+      CAD: ['C$', 232],  NZD: ['NZ$', 301], INR: ['₹', 18000], PKR: ['PKR ', 44500],
       BDT: ['৳', 20000], PHP: ['₱', 10350], NGN: ['₦', 222600], ZAR: ['R', 2845],
       AED: ['AED ', 590]
     };
-    var bundlePrices = { AUD:360, USD:232, GBP:181, EUR:216, CAD:334, NZD:433, INR:21500, PKR:64000, BDT:29000, PHP:14900, NGN:320000, ZAR:4100, AED:850 };
+    var bundlePrices = { AUD:360, USD:232, GBP:181, EUR:216, CAD:334, NZD:433, INR:25000, PKR:64000, BDT:29000, PHP:14900, NGN:320000, ZAR:4100, AED:850 };
     var prCurrency = document.getElementById('prCurrency');
     if(prCurrency){
       Object.keys(notesPrices).forEach(function(code){
@@ -1230,8 +1232,10 @@
         var save = notesPrices[c][1] + mockPrices[c][1] - bundlePrices[c];
         document.getElementById('prSave').textContent = 'Save ' + money(c, save) + ' compared with buying them separately';
         document.getElementById('prOfferSave').textContent = money(c, save);
+        document.getElementById('prNotesPer').textContent = c === 'INR' ? 'Less than ' + money(c, 700) + ' per subject' : 'About ' + money(c, Math.round(notesPrices[c][1] / 27)) + ' per subject';
+        document.getElementById('prMockPer').textContent = (c === 'AUD' ? 'Just ' : 'About ') + money(c, Math.round(mockPrices[c][1] / 6)) + ' per mock exam';
         var note = document.getElementById('prNote');
-        note.firstChild.textContent = (c === 'AUD' ? 'Priced in Australian dollars. ' : 'Other currencies are approximate equivalents of the Australian dollar prices; you see the exact amount before you pay. ') +
+        note.firstChild.textContent = (c === 'AUD' ? 'Priced in Australian dollars. ' : c === 'INR' ? 'Priced in Indian rupees. ' : 'Other currencies are approximate equivalents of the Australian dollar prices; you see the exact amount before you pay. ') +
           'Mock exams and notes are charged in the currency you pick. 1:1 sessions are billed in INR (\u20B9), with approximate equivalents shown. Message us on ';
       };
       prCurrency.value = startCurrency();
