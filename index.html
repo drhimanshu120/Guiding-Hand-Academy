@@ -164,6 +164,19 @@
   .ebook-note{font-family:var(--font-mono); font-size:11.5px; color:var(--muted); letter-spacing:.02em;}
   .ebook-card .btn{align-self:flex-start; margin-top:2px;}
   @media (max-width:640px){ .ebook-grid{grid-template-columns:1fr;} }
+  .notes-card{grid-column:1 / -1; display:grid; grid-template-columns:1.25fr 1fr; gap:28px; align-items:start; border-color:rgba(22,115,214,.35); background:linear-gradient(180deg,#fff,#F3F8FF);}
+  .notes-card .nt-left{display:flex; flex-direction:column; gap:12px; min-width:0;}
+  .notes-card .nt-list{list-style:none; margin:4px 0 0; padding:0; display:grid; gap:8px; font-size:14.5px; color:var(--muted);}
+  .notes-card .nt-list li{display:flex; gap:10px; align-items:flex-start;}
+  .notes-card .nt-list li::before{content:"\2713"; flex:none; width:20px; height:20px; border-radius:50%; background:rgba(22,115,214,.12); color:var(--accent); font-size:12px; font-weight:700; display:grid; place-items:center; margin-top:2px;}
+  .notes-card .nt-right{background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; display:flex; flex-direction:column; gap:8px; min-width:0;}
+  .notes-card .nt-right label{font-size:12.5px; color:var(--muted);}
+  .notes-card .nt-right select{width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#fff; font:500 14.5px var(--font-body); color:var(--navy);}
+  .notes-card .ebook-price{font-size:38px; font-weight:700; line-height:1.1; margin-top:6px;}
+  .notes-card .nt-upi{align-self:flex-start; background:none; border:0; padding:2px 0 6px; font:600 14px var(--font-body); color:var(--accent); text-decoration:underline; cursor:pointer;}
+  .notes-card .nt-upi[hidden]{display:none;}
+  .notes-card .btn{align-self:stretch; justify-content:center; text-align:center;}
+  @media (max-width:760px){ .notes-card{grid-template-columns:1fr; gap:18px;} }
 
   .session-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:40px;}
   .session-card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:28px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:12px; min-width:0;}
@@ -713,11 +726,34 @@
   <section id="ebooks">
     <div class="wrap">
       <div class="section-head reveal">
-        <span class="eyebrow">E-Books</span>
-        <h2>Pathway guides you can study from today.</h2>
-        <p>Downloadable PDF guides for candidates who want structured self-study material alongside, or instead of, live mentoring.</p>
+        <span class="eyebrow">Study material</span>
+        <h2>Notes and guides you can study from today.</h2>
+        <p>Our AMC notes to read online, and downloadable PDF guides, for candidates who want structured self-study material alongside, or instead of, live mentoring.</p>
       </div>
       <div class="ebook-grid reveal">
+
+        <div class="ebook-card notes-card">
+          <div class="nt-left">
+            <div class="ebook-cover"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z" stroke="currentColor" stroke-width="1.6"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5v-13Z" stroke="currentColor" stroke-width="1.6"/></svg></div>
+            <span class="panel-country">AMC MCQ &middot; Australia</span>
+            <h3>AMC MCQ Notes &amp; Practice Questions</h3>
+            <p class="desc">Our complete set of AMC MCQ study notes for 27 subjects, with practice questions and explained answers for 24 of them &mdash; about 1,800 pages in all.</p>
+            <ul class="nt-list">
+              <li>Medicine, Surgery, Women&rsquo;s, Child and Mental health, plus Ethics, Biostatistics and Aboriginal health</li>
+              <li>Read on any device, with a page-jump box and zoom</li>
+              <li>9 months of access from the day you buy</li>
+              <li>View-only: no downloads or printing, and your email is printed on every page</li>
+            </ul>
+          </div>
+          <div class="nt-right">
+            <label for="ntCurrency">Show the price in</label>
+            <select id="ntCurrency"></select>
+            <div class="ebook-price" id="ntAmt">A$250</div>
+            <div class="ebook-note" id="ntNote">Priced in Australian dollars</div>
+            <button type="button" class="nt-upi" id="ntUpi" hidden>In India? Pay &#8377;14,900 by UPI</button>
+            <a class="btn btn-primary" href="#contact" data-notes-buy>Get the notes</a>
+          </div>
+        </div>
 
         <div class="ebook-card">
           <div class="ebook-cover"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z" stroke="currentColor" stroke-width="1.6"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5v-13Z" stroke="currentColor" stroke-width="1.6"/></svg></div>
@@ -740,7 +776,7 @@
         </div>
 
       </div>
-      <p class="ebook-note" style="margin-top:22px; text-align:center;">Prices shown in INR. Message us on <a href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener">Telegram</a> for other currencies or bulk access.</p>
+      <p class="ebook-note" style="margin-top:22px; text-align:center;">E-book prices are shown in INR. Message us on <a href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener">Telegram</a> for other currencies or bulk access.</p>
     </div>
   </section>
 
@@ -1133,6 +1169,38 @@
       showMock();
     }
 
+
+    // --- AMC notes price (A$250 base; same rounded equivalents the payment function charges) ---
+    var notesPrices = {
+      AUD: ['A$', 250],  USD: ['$', 161],   GBP: ['£', 126],   EUR: ['€', 150],
+      CAD: ['C$', 232],  NZD: ['NZ$', 301], INR: ['₹', 14900], PKR: ['PKR ', 44500],
+      BDT: ['৳', 20000], PHP: ['₱', 10350], NGN: ['₦', 222600], ZAR: ['R', 2845],
+      AED: ['AED ', 590]
+    };
+    var ntCurrency = document.getElementById('ntCurrency');
+    if(ntCurrency){
+      Object.keys(notesPrices).forEach(function(code){
+        var o = document.createElement('option'); o.value = code; o.textContent = mockNames[code]; ntCurrency.appendChild(o);
+      });
+      var ntUpi = document.getElementById('ntUpi'), ntInIndia = false, ntGuess = 'AUD';
+      try{ ntInIndia = /Asia\/(Kolkata|Calcutta)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); }catch(e){}
+      try{ var ntSaved = localStorage.getItem('gha-notes-cur'); if(notesPrices.hasOwnProperty(ntSaved)) ntGuess = ntSaved; }catch(e){}
+      var showNotes = function(){
+        var p = notesPrices[ntCurrency.value];
+        document.getElementById('ntAmt').textContent = p[0] + p[1].toLocaleString('en-US');
+        document.getElementById('ntNote').textContent = ntCurrency.value === 'AUD' ? 'Priced in Australian dollars' : 'Approximate equivalent of A$250. You see the exact amount before you pay.';
+        ntUpi.hidden = !ntInIndia || ntCurrency.value === 'INR';
+      };
+      var pickNotes = function(){
+        try{ localStorage.setItem('gha-notes-cur', ntCurrency.value); }catch(e){}
+        showNotes();
+      };
+      ntUpi.addEventListener('click', function(){ ntCurrency.value = 'INR'; pickNotes(); });
+      ntCurrency.value = ntGuess;
+      ntCurrency.addEventListener('change', pickNotes);
+      showNotes();
+    }
+
     // --- Contact form ---
     var form = document.getElementById('inquiryForm');
     var status = document.getElementById('formStatus');
@@ -1324,6 +1392,9 @@
       session: { name:'1:1 Mentoring Session', description:'30-minute 1:1 mentoring session',
         note:'You will be charged ₹1,500. After paying, message us on Telegram to pick your time. Booking for:',
         done:'Done — your session is paid. Now message us on Telegram to pick your time.' },
+      'amc-notes': { name:'AMC Notes', description:'AMC MCQ notes and questions, 9 months access',
+        note:'Your notes unlock on this account as soon as the payment is confirmed:',
+        done:'Done — your notes are unlocked. Open them from your dashboard.' },
       'amc-usmle-playbook': { name:'AMC & USMLE Pathway Playbook', description:'E-book (PDF)', file:'amc-usmle-playbook.pdf',
         note:'You can download the PDF from your dashboard as soon as the payment is confirmed:',
         done:'Done — download your e-book from your dashboard.' },
@@ -1384,8 +1455,8 @@
       var btn = document.getElementById('payNow');
       var key = productOf(pending());
       if(!key) return;
-      var cur = document.getElementById('mxCurrency');
-      var currency = key === 'mock6' && cur ? cur.value : 'INR';
+      var cur = document.getElementById(key === 'amc-notes' ? 'ntCurrency' : 'mxCurrency');
+      var currency = (key === 'mock6' || key === 'amc-notes') && cur ? cur.value : 'INR';
       btn.disabled = true; say('Opening secure checkout…');
       Promise.all([ client.functions.invoke('razorpay', { body:{ action:'order', product:key, currency:currency } }), loadCheckout() ])
         .then(function(res){
@@ -1553,6 +1624,10 @@
             info.appendChild(element('small', 'Bought on ' + niceDate(row.purchased_on) + ' · ' + v.line));
             if(row.note) info.appendChild(element('small', row.note));
             if(book && v.tone !== 'expired') info.appendChild(downloadButton(book));
+            if(key === 'amc-notes' && v.tone !== 'expired'){
+              var open = element('a', 'Open my notes', 'btn btn-ghost'); open.href = 'notes.html'; open.style.marginTop = '8px';
+              info.appendChild(open);
+            }
             item.appendChild(info);
             item.appendChild(element('span', v.badge, 'dash-badge ' + v.tone));
             dashList.appendChild(item);
@@ -1718,6 +1793,11 @@
       btn.addEventListener('click', function(e){
         buy(e, PRODUCTS[btn.dataset.sessionBuy].name + ' (₹1,500)');
       });
+    });
+
+    var notesBtn = document.querySelector('[data-notes-buy]');
+    if(notesBtn) notesBtn.addEventListener('click', function(e){
+      buy(e, 'AMC Notes, all subjects, 9 months access (' + document.getElementById('ntAmt').textContent + ')');
     });
 
     var mockBtn = document.querySelector('[data-mock-buy]');
