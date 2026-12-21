@@ -1141,6 +1141,20 @@
       NZD:'New Zealand · NZ$ NZD', INR:'India · ₹ INR', PKR:'Pakistan · PKR', BDT:'Bangladesh · ৳ BDT',
       PHP:'Philippines · ₱ PHP', NGN:'Nigeria · ₦ NGN', ZAR:'South Africa · R ZAR', AED:'UAE · AED'
     };
+    // Guess the visitor's own currency from their time zone (falls back to A$ for the Australian exam)
+    function nativeCurrency(){
+      var tz = '';
+      try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){}
+      var exact = { 'Asia/Kolkata':'INR', 'Asia/Calcutta':'INR', 'Asia/Karachi':'PKR', 'Asia/Dhaka':'BDT', 'Asia/Manila':'PHP',
+        'Asia/Dubai':'AED', 'Africa/Lagos':'NGN', 'Africa/Johannesburg':'ZAR', 'Europe/London':'GBP', 'Europe/Belfast':'GBP',
+        'Pacific/Auckland':'NZD', 'Pacific/Chatham':'NZD', 'America/Toronto':'CAD', 'America/Vancouver':'CAD', 'America/Edmonton':'CAD',
+        'America/Winnipeg':'CAD', 'America/Halifax':'CAD', 'America/Regina':'CAD', 'America/St_Johns':'CAD', 'America/Montreal':'CAD' };
+      if(exact[tz]) return exact[tz];
+      if(/^Australia\//.test(tz)) return 'AUD';
+      if(/^Europe\//.test(tz)) return 'EUR';
+      if(/^America\//.test(tz) || /^US\//.test(tz)) return 'USD';
+      return 'AUD';
+    }
     var mxCurrency = document.getElementById('mxCurrency');
     if(mxCurrency){
       Object.keys(mockPrices).forEach(function(code){
@@ -1156,7 +1170,7 @@
           : 'Approximate equivalent of A$210. You see the exact amount before you pay.';
         upi.hidden = !inIndia || mxCurrency.value === 'INR';
       };
-      var guess = 'AUD', inIndia = false, upi = document.getElementById('mxUpi');   // an Australian exam, so A$ first
+      var guess = nativeCurrency(), inIndia = false, upi = document.getElementById('mxUpi');   // own currency first, A$ if unknown
       try{ inIndia = /Asia\/(Kolkata|Calcutta)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); }catch(e){}
       try{ var saved = localStorage.getItem('gha-mock-cur'); if(mockPrices.hasOwnProperty(saved)) guess = saved; }catch(e){}
       var pick = function(){
@@ -1182,7 +1196,7 @@
       Object.keys(notesPrices).forEach(function(code){
         var o = document.createElement('option'); o.value = code; o.textContent = mockNames[code]; ntCurrency.appendChild(o);
       });
-      var ntUpi = document.getElementById('ntUpi'), ntInIndia = false, ntGuess = 'AUD';
+      var ntUpi = document.getElementById('ntUpi'), ntInIndia = false, ntGuess = nativeCurrency();
       try{ ntInIndia = /Asia\/(Kolkata|Calcutta)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); }catch(e){}
       try{ var ntSaved = localStorage.getItem('gha-notes-cur'); if(notesPrices.hasOwnProperty(ntSaved)) ntGuess = ntSaved; }catch(e){}
       var showNotes = function(){
