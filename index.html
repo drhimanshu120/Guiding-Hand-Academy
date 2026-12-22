@@ -618,7 +618,7 @@
         </div>
         <div class="prod-subjects">
           <h4>What the notes cover</h4>
-          <ul><li>Aboriginal Health</li><li>Biostatistics</li><li>Breast</li><li>Dermatology</li><li>ED &amp; Trauma</li><li>ENT</li><li>Endocrinology</li><li>Ethics</li><li>GIT</li><li>Gynaecology</li><li>Haematology</li><li>Hepatobiliary System</li><li>Infectious Diseases</li><li>Nephrology &amp; Urology</li><li>Neurology</li><li>Obstetrics</li><li>Ophthalmology</li><li>Orthopaedic</li><li>Pediatrics</li><li>Psychiatry</li><li>Radiology</li><li>Respiratory Medicine</li><li>Rheumatology</li><li>Surgery</li><li>Thyroid</li><li>Toxicology</li><li>Vascular Surgery</li></ul>
+          <ul><li>Aboriginal Health</li><li>Biostatistics</li><li>Breast</li><li>Dermatology</li><li>ED &amp; Trauma</li><li>ENT</li><li>Endocrinology</li><li>Ethics</li><li>GIT</li><li>Gynaecology</li><li>Haematology</li><li>Hepatobiliary System</li><li>Infectious Diseases</li><li>Nephrology &amp; Urology</li><li>Neurology</li><li>Obstetrics</li><li>Ophthalmology</li><li>Orthopaedic</li><li>Pediatrics</li><li>Psychiatry</li><li>Radiology</li><li>Respiratory Medicine</li><li>Rheumatology</li><li>Surgery</li><li>Thyroid</li><li>Toxicology</li><li>Vaccinations</li><li>Vascular Surgery</li></ul>
         </div>
         <p class="ebook-note prod-fine" id="prNote">Priced in Australian dollars. Mock exams and notes are charged in the currency you pick. 1:1 sessions are billed in INR (&#8377;), with approximate equivalents shown. Message us on <a href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener">Telegram</a> for other currencies or bulk access.</p>
       </div>
@@ -1232,7 +1232,7 @@
         var save = notesPrices[c][1] + mockPrices[c][1] - bundlePrices[c];
         document.getElementById('prSave').textContent = 'Save ' + money(c, save) + ' compared with buying them separately';
         document.getElementById('prOfferSave').textContent = money(c, save);
-        document.getElementById('prNotesPer').textContent = c === 'INR' ? 'Less than ' + money(c, 700) + ' per subject' : 'About ' + money(c, Math.round(notesPrices[c][1] / 27)) + ' per subject';
+        document.getElementById('prNotesPer').textContent = c === 'INR' ? 'Less than ' + money(c, 700) + ' per subject' : 'About ' + money(c, Math.round(notesPrices[c][1] / 28)) + ' per subject';
         document.getElementById('prMockPer').textContent = (c === 'AUD' ? 'Just ' : 'About ') + money(c, Math.round(mockPrices[c][1] / 6)) + ' per mock exam';
         var note = document.getElementById('prNote');
         note.firstChild.textContent = (c === 'AUD' ? 'Priced in Australian dollars. ' : c === 'INR' ? 'Priced in Indian rupees. ' : 'Other currencies are approximate equivalents of the Australian dollar prices; you see the exact amount before you pay. ') +
