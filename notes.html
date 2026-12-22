@@ -36,6 +36,9 @@
   .center{text-align:center;padding:50px 10px;color:var(--muted)}
   .until{display:inline-block;background:#E3F4EC;color:#17694B;font-weight:600;font-size:.85rem;border-radius:999px;padding:4px 12px;margin-bottom:10px}
   .until.soon{background:#FBEFD6;color:#7A5410}
+  #warnbox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:20px}
+  #warnbox>div{background:#fff;border-radius:16px;padding:26px;max-width:420px;border-top:6px solid #C62828}
+  #warnbox h2{color:#C62828;margin:0 0 10px} #warnbox p{margin:0 0 10px} #warnbox small{display:block;margin:0 0 16px;color:var(--muted)}
   details.alertbox{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
   details.alertbox summary{cursor:pointer;font-weight:600}
   table.alerts{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
@@ -122,6 +125,7 @@
   var WHY = {
     other_device: 'Your account is open on another device. The notes can be read on one device at a time.',
     no_access: 'Your access to the notes has ended or is not active.',
+    ended: 'Your access to the notes has been ended after repeated screenshot attempts.',
     login: 'Please log in again.'
   };
   function fetchDoc(file, take){
@@ -158,6 +162,7 @@
           : live.map(function(p){ return p.valid_until; }).sort().pop();
         if(tookDevice) return showLibrary(until);
         return client.rpc('notes_open', { p_doc: null, p_device: deviceId(), p_take: true }).then(function(t){
+          if(t.data === 'ended') return showEnded();
           tookDevice = true;
           return showLibrary(until);
         });
@@ -191,7 +196,7 @@
     var search = el('input',{class:'search',type:'search',placeholder:'Search a subject…','aria-label':'Search a subject'});
     var libCard = card([chip, el('h1',{text:'AMC MCQ Notes & Resource Material'}),
       el('p',{class:'sub',text:'27 subjects, each with notes and practice questions. Tap a subject to read.'}),
-      el('div',{class:'note',text:'These notes are for your own study and are view-only. Downloading, printing and sharing are switched off, and your email is printed across every page.'}),
+      el('div',{class:'note',text:'These notes are for your own study and are view-only. Downloading, printing and sharing are switched off, and your email is printed across every page. Screenshots are not allowed: after 5 attempts your access ends.'}),
       search, grid]);
     showAlerts(libCard);
     client.storage.from(BUCKET).download('manifest.json').then(function(r){
@@ -232,7 +237,19 @@
         el('tbody',{}, rows.map(function(a){
           return el('tr',{},[el('td',{text:new Date(a.at).toLocaleString()}), el('td',{text:a.email || ''}), el('td',{text:ALERT_TEXT[a.kind] || a.kind}), el('td',{text:a.doc || ''})]);
         }))]);
-      var box = el('details',{class:'alertbox'},[el('summary',{text:'Owner only: attempts to screenshot, print or save (' + rows.length + ' recent)'}), people, rows.length ? table : document.createTextNode('')]);
+      var ended = el('div',{}, (d.ended || []).map(function(x){
+        var line = el('p',{class:'sub',text:'Access ended: ' + x.email + ' (' + new Date(x.at).toLocaleString() + ') '});
+        var b = el('button',{class:'btn small',type:'button',text:'Restore access',onclick:function(){
+          b.disabled = true;
+          client.rpc('notes_restore', { p_email: x.email }).then(function(res){
+            if(res.data === 'restored') line.textContent = 'Access restored for ' + x.email;
+            else { b.disabled = false; b.textContent = 'Could not restore, try again'; }
+          }, function(){ b.disabled = false; b.textContent = 'Could not restore, try again'; });
+        }});
+        line.appendChild(b);
+        return line;
+      }));
+      var box = el('details',{class:'alertbox'},[el('summary',{text:'Owner only: attempts to screenshot, print or save (' + rows.length + ' recent' + ((d.ended || []).length ? ', ' + d.ended.length + ' ended' : '') + ')'}), ended, people, rows.length ? table : document.createTextNode('')]);
       var anchor = host.querySelector('.search'); if(anchor) host.insertBefore(box, anchor); else host.appendChild(box);
     }).then(null, function(){});
   }
@@ -245,7 +262,29 @@
     var now = Date.now();
     if(lastReport[kind] && now - lastReport[kind] < 15000) return;
     lastReport[kind] = now;
-    try{ client.rpc('notes_report', { p_kind: kind, p_doc: openFile, p_device: deviceId() }).then(function(){}, function(){}); }catch(e){}
+    try{ client.rpc('notes_report', { p_kind: kind, p_doc: openFile, p_device: deviceId() }).then(function(r){
+      var v = String((r && r.data) || '');
+      if(v.indexOf('warn:') === 0) showWarning(+v.slice(5));
+      else if(v === 'ended') showEnded();
+    }, function(){}); }catch(e){}
+  }
+
+  /* ---------- screenshot warnings: access ends on the 5th attempt ---------- */
+  var MAX_SHOTS = 5;
+  function hideWarning(){ var w = document.getElementById('warnbox'); if(w) w.parentNode.removeChild(w); }
+  function showWarning(n){
+    hideWarning();
+    var ok = el('button',{class:'btn',type:'button',text:'I understand',onclick:function(){ hideWarning(); document.body.classList.remove('paused'); }});
+    document.body.appendChild(el('div',{id:'warnbox',role:'alertdialog','aria-modal':'true'},[el('div',{},[
+      el('h2',{text:'Warning ' + n + ' of ' + MAX_SHOTS}),
+      el('p',{text:'Screenshots of the notes are not allowed. This attempt has been recorded.'}),
+      el('p',{text:'If you reach ' + MAX_SHOTS + ' attempts, your access to the notes will be ended without a refund.'}),
+      el('small',{text:'This does not affect your rights under consumer law. If you think this is a mistake, message us on Telegram.'}),
+      ok])]));
+  }
+  function showEnded(){
+    hideWarning(); docCache = [];
+    showMessage('Your access to the notes has been ended after ' + MAX_SHOTS + ' screenshot attempts. If you think this is a mistake, message us on Telegram.');
   }
   function pause(ms){ if(!current) return; document.body.classList.add('paused'); if(ms){ clearTimeout(resumeTimer); resumeTimer = setTimeout(resume, ms); } }
   function resume(){ if(document.hasFocus() && !document.hidden) document.body.classList.remove('paused'); }
