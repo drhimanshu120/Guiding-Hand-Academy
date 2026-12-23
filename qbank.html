@@ -132,7 +132,8 @@
   function showHome(){
     return rpc('qbank_home').then(function(data){
       if(!data) return card([el('h1',{text:'AMC Question Bank'}),
-        el('p',{class:'sub',text:"The question bank isn't part of your account yet. Once your purchase is confirmed it appears here automatically."}),
+        el('p',{class:'sub',text:"The question bank comes with the AMC notes. It isn't active on your account. Once your purchase is confirmed it appears here automatically."}),
+        el('a',{class:'btn',href:'./#products',text:'See the notes'}), document.createTextNode(' '),
         el('a',{class:'btn ghost',href:'https://t.me/Guidinghandacademy',target:'_blank',rel:'noopener',text:'Message us on Telegram'})]);
       home = data; drawHome();
     }).then(null, oops);

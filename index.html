@@ -563,27 +563,29 @@
           <h4>Stop hunting for AMC MCQ material. Start studying.</h4>
           <p class="prod-offer-sub">Good AMC MCQ material is scattered across books, forums and half-finished question banks, and much of it was written for other exams. We put everything in one place, so you can stop searching and put your time into studying.</p>
           <div class="prod-offer-tiles">
-            <div><strong>Every subject, one place</strong><span>A single set with practice questions and answers. No more piecing it together from five different sources.</span></div>
+            <div><strong>Every subject, one place</strong><span>Notes and a bank of 4,000+ practice questions, together. No more piecing it together from five different sources.</span></div>
             <div><strong>Always up to date</strong><span>Kept up to date with the latest updates, and readable on any device, any time.</span></div>
             <div><strong>Easy on your wallet</strong><span>You do not need to spend heavily to prepare well. A complete resource at an affordable price, with 3 extra months of access free.</span></div>
           </div>
-          <p class="prod-offer-save"><b>Get the notes and mock exams together and save <span id="prOfferSave">A$100</span>.</b> Everything you need for exam day, in one purchase.</p>
+          <p class="prod-offer-save"><b>Get the notes, question bank and mock exams together and save <span id="prOfferSave">A$100</span>.</b> Everything you need for exam day, in one purchase.</p>
         </div>
         <div class="prod-grid">
 
           <div class="prod-card">
             <span class="prod-tag">Notes</span>
-            <h4>AMC MCQ Notes &amp; Practice Questions</h4>
+            <h4>AMC MCQ Notes &amp; Question Bank</h4>
             <div class="prod-price" id="prNotesAmt">A$250</div>
             <div class="prod-time">9 months of access &middot; 6 months + 3 months free</div>
             <div class="prod-per" id="prNotesPer">Less than &#8377;700 per subject</div>
             <ul class="prod-list">
               <li>All subjects in one place, so there is no hunting across books and forums</li>
               <li>Practice questions with answers, to test yourself as you read</li>
+              <li><span><strong>Question bank included:</strong> 4,000+ questions with explanations, by subject, with your score</span></li>
               <li>Kept up to date with the latest updates</li>
               <li>Read on any device, one device at a time</li>
             </ul>
-            <a class="btn btn-primary" href="#contact" data-notes-buy>Get the notes</a>
+            <a class="btn btn-primary" href="#contact" data-notes-buy>Get the notes + question bank</a>
+            <a href="qbank.html" style="display:block;text-align:center;margin-top:10px;font-size:14px">Already bought? Open the question bank</a>
           </div>
 
           <div class="prod-card">
@@ -604,11 +606,11 @@
           <div class="prod-card prod-best">
             <span class="prod-badge">Best value</span>
             <span class="prod-tag">Both</span>
-            <h4>Notes + Mock Exams</h4>
+            <h4>Notes + Question Bank + Mocks</h4>
             <div class="prod-price" id="prBundleAmt">A$360</div>
             <div class="prod-time">9 months of access &middot; 6 months + 3 months free</div>
             <ul class="prod-list">
-              <li>All the AMC MCQ notes and practice questions</li>
+              <li>All the AMC MCQ notes and the 4,000+ question bank</li>
               <li>All 6 full-length mock exams</li>
               <li id="prSave">Save A$100 compared with buying them separately</li>
             </ul>
@@ -666,7 +668,7 @@
           </div>
           <div class="mx-amt" id="mxAmt">A$210</div>
           <div class="mx-per" id="mxPer">About A$35 per mock exam</div>
-          <button type="button" class="mx-upi" id="mxUpi" hidden>In India? Pay &#8377;12,000 by UPI</button>
+          <button type="button" class="mx-upi" id="mxUpi" hidden>In India? Pay &#8377;10,000 by UPI</button>
           <ul class="mx-list">
             <li>6 complete 150-question mock exams</li>
             <li>Adaptive engine, with an estimated 0&ndash;500 score and likely range</li>
@@ -1142,7 +1144,7 @@
     // --- Mock exam price (A$210 base; other currencies are rounded equivalents at the 18 Dec 2026 rate) ---
     var mockPrices = {
       AUD: ['A$', 210],      USD: ['$', 135],       GBP: ['£', 106],       EUR: ['€', 126],
-      CAD: ['C$', 195],      NZD: ['NZ$', 253],     INR: ['₹', 12000],     PKR: ['PKR ', 37400],
+      CAD: ['C$', 195],      NZD: ['NZ$', 253],     INR: ['₹', 10000],     PKR: ['PKR ', 37400],
       BDT: ['৳', 16800],     PHP: ['₱', 8700],      NGN: ['₦', 187000],    ZAR: ['R', 2390],
       AED: ['AED ', 495]
     };
@@ -1217,7 +1219,7 @@
       BDT: ['৳', 20000], PHP: ['₱', 10350], NGN: ['₦', 222600], ZAR: ['R', 2845],
       AED: ['AED ', 590]
     };
-    var bundlePrices = { AUD:360, USD:232, GBP:181, EUR:216, CAD:334, NZD:433, INR:25000, PKR:64000, BDT:29000, PHP:14900, NGN:320000, ZAR:4100, AED:850 };
+    var bundlePrices = { AUD:360, USD:232, GBP:181, EUR:216, CAD:334, NZD:433, INR:23000, PKR:64000, BDT:29000, PHP:14900, NGN:320000, ZAR:4100, AED:850 };
     var prCurrency = document.getElementById('prCurrency');
     if(prCurrency){
       Object.keys(notesPrices).forEach(function(code){
@@ -1467,12 +1469,12 @@
       session: { name:'1:1 Mentoring Session', description:'30-minute 1:1 mentoring session',
         note:'You will be charged ₹1,500. After paying, message us on Telegram to pick your time. Booking for:',
         done:'Done — your session is paid. Now message us on Telegram to pick your time.' },
-      'amc-bundle': { name:'AMC Notes + Mock Exams Bundle', description:'AMC notes and 6 mock exams, 9 months access',
-        note:'Screenshots of the notes are not allowed: after 5 attempts your notes access ends without a refund (your consumer law rights are not affected). Your notes and mock exams unlock on this account as soon as the payment is confirmed:',
-        done:'Done — your notes and mock exams are unlocked. Open them from your dashboard.' },
-      'amc-notes': { name:'AMC Notes', description:'AMC MCQ notes and questions, 9 months access',
-        note:'Screenshots of the notes are not allowed: after 5 attempts your notes access ends without a refund (your consumer law rights are not affected). Your notes unlock on this account as soon as the payment is confirmed:',
-        done:'Done — your notes are unlocked. Open them from your dashboard.' },
+      'amc-bundle': { name:'AMC Notes + Mock Exams Bundle', description:'AMC notes, question bank and 6 mock exams',
+        note:'Screenshots of the notes are not allowed: after 5 attempts your notes access ends without a refund (your consumer law rights are not affected). Your notes, question bank and mock exams unlock on this account as soon as the payment is confirmed:',
+        done:'Done — your notes, question bank and mock exams are unlocked. Open them from your dashboard.' },
+      'amc-notes': { name:'AMC Notes', description:'AMC notes and question bank, 9 months access',
+        note:'Screenshots of the notes are not allowed: after 5 attempts your notes access ends without a refund (your consumer law rights are not affected). Your notes and question bank unlock on this account as soon as the payment is confirmed:',
+        done:'Done — your notes and question bank are unlocked. Open them from your dashboard.' },
     };
     function productOf(label){
       return Object.keys(PRODUCTS).filter(function(k){ return String(label || '').indexOf(PRODUCTS[k].name) === 0; })[0] || null;
@@ -1705,6 +1707,8 @@
             if((key === 'amc-notes' || key === 'amc-bundle') && v.tone !== 'expired'){
               var open = element('a', 'Open my notes', 'btn btn-ghost'); open.href = 'notes.html'; open.style.marginTop = '8px';
               info.appendChild(open);
+              var qb = element('a', 'Open question bank', 'btn btn-ghost'); qb.href = 'qbank.html'; qb.style.margin = '8px 0 0 8px';
+              info.appendChild(qb);
             }
             item.appendChild(info);
             item.appendChild(element('span', v.badge, 'dash-badge ' + v.tone));
@@ -1869,7 +1873,7 @@
 
     document.querySelectorAll('[data-notes-buy]').forEach(function(btn){
       btn.addEventListener('click', function(e){
-        buy(e, 'AMC Notes, all subjects, 9 months access (' + document.getElementById('prNotesAmt').textContent + ')');
+        buy(e, 'AMC Notes + Question Bank, 9 months access (' + document.getElementById('prNotesAmt').textContent + ')');
       });
     });
     document.querySelectorAll('[data-bundle-buy]').forEach(function(btn){

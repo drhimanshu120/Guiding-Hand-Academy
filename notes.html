@@ -197,6 +197,7 @@
     var libCard = card([chip, el('h1',{text:'AMC MCQ Notes & Resource Material'}),
       el('p',{class:'sub',text:'28 subjects of notes and practice questions. Tap a subject to read.'}),
       el('div',{class:'note',text:'These notes are for your own study and are view-only. Downloading, printing and sharing are switched off, and your email is printed across every page. Screenshots are not allowed: after 5 attempts your access ends.'}),
+      el('p',{},[el('a',{class:'btn',href:'qbank.html',text:'Practise with the question bank →'})]),
       search, grid]);
     showAlerts(libCard);
     client.storage.from(BUCKET).download('manifest.json', { cacheNonce: String(Date.now()) }, { cache: 'no-store' }).then(function(r){   // always the newest file list
