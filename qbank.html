@@ -20,7 +20,8 @@
   header.top a{color:#fff;text-decoration:none;font-weight:600}
   header.top small{opacity:.75;overflow-wrap:anywhere}
   main{max-width:900px;margin:0 auto;padding:22px 16px 80px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:24px}
+  .wm{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:14px;background-repeat:repeat}
+  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:24px}
   h1{font-size:1.55rem;margin:0 0 6px;line-height:1.25}
   .sub{color:var(--muted);margin:0 0 16px}
   .btn{display:inline-block;border:0;border-radius:10px;padding:10px 18px;font:600 .95rem 'Poppins',sans-serif;cursor:pointer;background:var(--accent);color:#fff;text-decoration:none}
@@ -43,6 +44,8 @@
   .scard:disabled{opacity:.5;cursor:default}
   .scard strong{display:block}
   .scard small{color:var(--muted)}
+  .pct{display:inline-block;margin-top:8px;font-weight:600;font-size:.85rem;border-radius:999px;padding:2px 10px;background:#EEF1F6;color:var(--muted)}
+  .pct.right{background:var(--goodbg);color:var(--good)} .pct.wrong{background:var(--badbg);color:var(--bad)}
   .bar{height:6px;background:#E6ECF5;border-radius:99px;margin-top:8px;overflow:hidden}
   .bar i{display:block;height:100%;background:var(--accent)}
   .qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -106,6 +109,8 @@
     var c = el('div',{class:'card'},kids); app.appendChild(c); window.scrollTo(0,0); return c;
   }
   function fail(msg){ card([el('p',{class:'error',text:msg}), el('button',{class:'btn',type:'button',text:'Try again',onclick:function(){ location.reload(); }})]); }
+  function pct(good, done){ return done ? Math.round(100 * good / done) : 0; }
+  function scoreText(good, done){ return pct(good, done) + '% correct (' + good + ' of ' + done + ' attempted)'; }
   function rpc(name, args){
     return client.rpc(name, args).then(function(r){ if(r.error) throw r.error; return r.data; });
   }
@@ -144,8 +149,8 @@
       el('h1',{text:'AMC Question Bank'}),
       el('p',{class:'sub',text:t.total.toLocaleString() + ' multiple-choice questions with explanations, by subject.'}),
       el('div',{class:'stats'},[
-        el('div',{class:'stat'},[el('b',{text:String(t.done)}), el('small',{text:'answered'})]),
-        el('div',{class:'stat'},[el('b',{text:t.done ? Math.round(100 * t.good / t.done) + '%' : '–'}), el('small',{text:'correct'})]),
+        el('div',{class:'stat'},[el('b',{text:String(t.done)}), el('small',{text:'attempted'})]),
+        el('div',{class:'stat'},[el('b',{text:pct(t.good, t.done) + '%'}), el('small',{text: t.done ? 'correct (' + t.good + ' of ' + t.done + ')' : 'correct'})]),
         el('div',{class:'stat'},[el('b',{text:String(t.total - t.done)}), el('small',{text:'left'})])]),
       el('div',{class:'modes'}, MODES.map(function(m){
         return el('button',{class:'btn small',type:'button','aria-pressed':String(mode === m[0]),text:m[1],onclick:function(){ mode = m[0]; drawHome(); }});
@@ -155,7 +160,8 @@
         var bar = el('i'); bar.style.width = (s.total ? 100 * s.done / s.total : 0) + '%';
         var b = el('button',{class:'scard',type:'button',onclick:function(){ start(s.subject); }},[
           el('strong',{text:s.subject}),
-          el('small',{text:countFor(s) + (mode === 'new' ? ' new' : mode === 'wrong' ? ' to retry' : ' flagged') + ' · ' + s.done + '/' + s.total + ' done' + (s.done ? ' · ' + Math.round(100 * s.good / s.done) + '%' : '')}),
+          el('small',{text:countFor(s) + (mode === 'new' ? ' new' : mode === 'wrong' ? ' to retry' : ' flagged') + ' · ' + s.done + '/' + s.total + ' attempted'}),
+          el('span',{class:'pct' + (!s.done ? '' : pct(s.good, s.done) >= 50 ? ' right' : ' wrong'), text: s.done ? pct(s.good, s.done) + '% correct' : 'Not attempted yet'}),
           el('div',{class:'bar'},[bar])]);
         if(!countFor(s)) b.disabled = true;
         return b;
@@ -183,7 +189,7 @@
     rpc('qbank_next', { p_subject: subject, p_mode: mode, p_after: after }).then(function(q){
       if(!q) return showHome();
       if(q.none) return card([el('h1',{text:'All done here'}),
-        el('p',{class:'sub',text:'No more questions in this set.' + (session.done ? ' This session: ' + session.good + ' of ' + session.done + ' correct.' : '')}),
+        el('p',{class:'sub',text:'No more questions in this set.' + (session.done ? ' This session: ' + scoreText(session.good, session.done) + '.' : '')}),
         el('button',{class:'btn',type:'button',text:'Back to subjects',onclick:showHome})]);
       showQuestion(q);
     }).then(null, oops);
@@ -202,6 +208,22 @@
       });
       flush();
     });
+  }
+
+  /* our name and the student's email, repeated faintly over the whole question, pictures included */
+  var markUrl = null;
+  function watermark(){
+    if(!markUrl){
+      var c = document.createElement('canvas'); c.width = 840; c.height = 520;
+      var x = c.getContext('2d');
+      x.translate(420, 260); x.rotate(-0.45); x.textAlign = 'center'; x.fillStyle = '#0B1226';
+      x.globalAlpha = 0.11; x.font = '700 46px Poppins, Arial, sans-serif'; x.fillText('Guiding Hand Academy', 0, -6);
+      x.globalAlpha = 0.13; x.font = '600 24px Poppins, Arial, sans-serif'; x.fillText(user.email, 0, 34);
+      markUrl = c.toDataURL('image/png');
+    }
+    var m = el('div',{class:'wm','aria-hidden':'true'});
+    m.style.backgroundImage = 'url(' + markUrl + ')'; m.style.backgroundSize = '420px 260px';
+    return m;
   }
 
   function showQuestion(q){
@@ -224,12 +246,13 @@
     });
     var after = el('div');
     var actions = el('div',{class:'actions'},[submit, skip]);
-    card([
+    var box = card([
       el('div',{class:'qtop'},[el('button',{class:'btn ghost small',type:'button',text:'← Subjects',onclick:showHome}),
         el('span',{class:'chip',text:q.subject}), flag]),
-      el('p',{class:'sub',text:q.left + ' in this set · Q' + q.id + (session.done ? ' · ' + session.good + '/' + session.done + ' correct this session' : '')}),
+      el('p',{class:'sub',text:q.left + ' in this set · Q' + q.id + (session.done ? ' · this session ' + pct(session.good, session.done) + '% correct' : '')}),
       stem, pics, el('div',{}, buttons), actions, after,
       el('div',{class:'mark',text:'Licensed to ' + user.email + ' · Guiding Hand Academy · not for sharing'})]);
+    box.appendChild(watermark());
 
     (q.images || []).forEach(function(name){
       var img = el('img',{alt:'Picture for this question'});
@@ -255,6 +278,7 @@
         var expl = el('div',{class:'expl'}); paragraphs(expl, r.explanation);
         after.appendChild(el('div',{class:'verdict ' + (r.correct ? 'right' : 'wrong'),role:'status',
           text: r.correct ? 'Correct' : 'Not quite. The answer is ' + String.fromCharCode(65 + r.answer)}));
+        after.appendChild(el('p',{class:'sub',text:'This session: ' + scoreText(session.good, session.done)}));
         after.appendChild(expl);
         var report = el('button',{class:'btn ghost',type:'button',text:'Report a mistake',onclick:function(){
           var note = window.prompt('What looks wrong with this question?');
