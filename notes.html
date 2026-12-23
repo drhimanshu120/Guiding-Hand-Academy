@@ -199,7 +199,7 @@
       el('div',{class:'note',text:'These notes are for your own study and are view-only. Downloading, printing and sharing are switched off, and your email is printed across every page. Screenshots are not allowed: after 5 attempts your access ends.'}),
       search, grid]);
     showAlerts(libCard);
-    client.storage.from(BUCKET).download('manifest.json').then(function(r){
+    client.storage.from(BUCKET).download('manifest.json', { cacheNonce: String(Date.now()) }, { cache: 'no-store' }).then(function(r){   // always the newest file list
       if(r.error) throw r.error;
       return r.data.text();
     }).then(function(txt){
