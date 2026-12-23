@@ -648,8 +648,8 @@
         </div>
         <div class="prod-subjects prod-samples" id="free-samples">
           <h4>See before you buy: free samples</h4>
-          <p>Open a sample PDF with complete topics from the full notes. No sign-up needed.</p>
-          <ul><li><a href="https://dtidjuhprrrkxmnouqpa.supabase.co/storage/v1/object/public/samples/sample-dermatology.pdf" target="_blank" rel="noopener">Dermatology &middot; 16 pages</a></li><li><a href="https://dtidjuhprrrkxmnouqpa.supabase.co/storage/v1/object/public/samples/sample-ethics.pdf" target="_blank" rel="noopener">Ethics &middot; 15 pages</a></li><li><a href="https://dtidjuhprrrkxmnouqpa.supabase.co/storage/v1/object/public/samples/sample-infectious-diseases.pdf" target="_blank" rel="noopener">Infectious Diseases &middot; 12 pages</a></li><li><a href="https://dtidjuhprrrkxmnouqpa.supabase.co/storage/v1/object/public/samples/sample-pediatrics.pdf" target="_blank" rel="noopener">Pediatrics &middot; 25 pages</a></li><li><a href="https://dtidjuhprrrkxmnouqpa.supabase.co/storage/v1/object/public/samples/sample-radiology.pdf" target="_blank" rel="noopener">Radiology &middot; 25 pages</a></li></ul>
+          <p>Sign up free to read a sample with complete topics from the full notes. Samples are view-only.</p>
+          <ul><li><a href="samples.html#dermatology" data-sample="dermatology">Dermatology &middot; 16 pages</a></li><li><a href="samples.html#ethics" data-sample="ethics">Ethics &middot; 15 pages</a></li><li><a href="samples.html#infectious-diseases" data-sample="infectious-diseases">Infectious Diseases &middot; 12 pages</a></li><li><a href="samples.html#pediatrics" data-sample="pediatrics">Pediatrics &middot; 25 pages</a></li><li><a href="samples.html#radiology" data-sample="radiology">Radiology &middot; 25 pages</a></li></ul>
         </div>
         <div class="prod-subjects">
           <h4>What the notes cover</h4>
@@ -1491,6 +1491,18 @@
     var recovering = hash.get('type') === 'recovery';
     var siteUrl = location.origin + location.pathname;
     var PENDING = 'gha-pending-item';
+    var AFTER = 'gha-after-login';   // a free sample someone was opening when asked to sign up
+    function after(to){
+      try{
+        if(to === undefined){
+          var v = JSON.parse(localStorage.getItem(AFTER) || 'null');
+          return v && Date.now() - v.t < 864e5 && /^samples\.html(#[a-z-]+)?$/.test(v.to) ? v.to : null;
+        }
+        if(to) localStorage.setItem(AFTER, JSON.stringify({ to: to, t: Date.now() })); else localStorage.removeItem(AFTER);
+      }catch(e){}
+      return null;
+    }
+    function goAfter(){ var to = after(); if(!to || !user) return false; after(''); location.href = to; return true; }
     // Prices are set in the payment function; "name" is how a purchase is recognised.
     var PRODUCTS = {
       mock6: { name:'AMC Mock Exams', description:'6 AMC-style mock exams, 2 months access',
@@ -1880,7 +1892,13 @@
         recovering = false;
         show('newpass');
       } else if(event === 'INITIAL_SESSION' && user && hash.get('access_token')){
-        show(pending() ? 'buy' : 'account');   // came back from the confirmation email
+        if(!goAfter()) show(pending() ? 'buy' : 'account');   // came back from the confirmation email
+      } else if(event === 'INITIAL_SESSION'){
+        var want = new URLSearchParams(location.search).get('sample');   // sent here by the samples page
+        if(want && /^[a-z-]+$/.test(want)){
+          var to = 'samples.html' + (want === 'all' ? '' : '#' + want);
+          if(user) location.replace(to); else { pending(''); after(to); show('signup'); }
+        }
       }
     });
     if(hash.get('error_description')){
@@ -1891,6 +1909,7 @@
     document.querySelectorAll('[data-auth-open]').forEach(function(b){
       b.addEventListener('click', function(){
         pending('');
+        after('');
         document.getElementById('navMobile').classList.remove('open');
         show(user ? 'account' : 'login');
       });
@@ -1898,6 +1917,7 @@
 
     function buy(e, label){
       e.preventDefault();
+      after('');
       pending(label);
       show(user ? 'buy' : 'signup');
     }
@@ -1959,7 +1979,13 @@
         });
       }
     };
-    function done(){ show(pending() ? 'buy' : 'account'); }
+    function done(){ if(!goAfter()) show(pending() ? 'buy' : 'account'); }
+    document.querySelectorAll('[data-sample]').forEach(function(a){
+      a.addEventListener('click', function(e){
+        if(user) return;                       // already signed in: the link opens the sample
+        e.preventDefault(); pending(''); after('samples.html#' + a.dataset.sample); show('signup');
+      });
+    });
 
     dialog.querySelectorAll('form').forEach(function(form){
       form.addEventListener('submit', function(e){
