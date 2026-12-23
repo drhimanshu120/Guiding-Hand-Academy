@@ -196,7 +196,7 @@
     var search = el('input',{class:'search',type:'search',placeholder:'Search a subject…','aria-label':'Search a subject'});
     var libCard = card([chip, el('h1',{text:'AMC MCQ Notes & Resource Material'}),
       el('p',{class:'sub',text:'29 subjects of notes and practice questions. Tap a subject to read.'}),
-      el('div',{class:'note',text:'These notes are for your own study and are view-only. Downloading, printing and sharing are switched off, and your email is printed across every page. Screenshots are not allowed: after 5 attempts your access ends.'}),
+      el('div',{class:'note',text:'These notes are for your own study and are view-only. Downloading, printing and sharing are switched off, and your email is printed across every page. Screenshots are not allowed: after 10 attempts your access ends.'}),
       el('p',{},[el('a',{class:'btn',href:'qbank.html',text:'Practise with the question bank →'})]),
       search, grid]);
     showAlerts(libCard);
@@ -270,8 +270,8 @@
     }, function(){}); }catch(e){}
   }
 
-  /* ---------- screenshot warnings: access ends on the 5th attempt ---------- */
-  var MAX_SHOTS = 5;
+  /* ---------- screenshot warnings: access ends on the 10th attempt ---------- */
+  var MAX_SHOTS = 10;
   function hideWarning(){ var w = document.getElementById('warnbox'); if(w) w.parentNode.removeChild(w); }
   function showWarning(n){
     hideWarning();
