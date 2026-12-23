@@ -114,6 +114,23 @@
   .hero h1 em{font-style:italic; color:var(--accent-2);}
   .hero-sub{margin-top:20px; max-width:48ch; color:var(--muted); font-size:17.5px;}
   .hero-ctas{display:flex; gap:12px; margin-top:34px; flex-wrap:wrap;}
+  .hero-grid.has-sides{max-width:1320px; display:grid; gap:14px; grid-template-columns:1fr 1fr; grid-template-areas:"mid mid" "l r";}
+  .hero-mid{grid-area:mid; width:100%; max-width:780px; margin-inline:auto;}
+  .hero-side{display:flex; flex-direction:column; gap:14px; margin-top:28px; text-align:left;}
+  .hero-left{grid-area:l;} .hero-right{grid-area:r;}
+  .hero-photo{display:none; width:100%; height:auto; aspect-ratio:10/11; object-fit:cover; border-radius:18px; background:var(--surface-2); box-shadow:var(--shadow);}
+  .hero-card{display:block; flex:1; padding:16px 18px; border-radius:14px; border:1px solid var(--line); background:#fff; box-shadow:var(--shadow); text-decoration:none; color:var(--muted); font-size:13.5px; line-height:1.45; transition:transform .15s ease;}
+  .hero-card:hover{transform:translateY(-2px);}
+  .hero-card-tag{display:block; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--accent);}
+  .hero-card strong{display:block; font-size:17px; color:var(--navy); margin:4px 0 2px;}
+  @media (max-width:520px){ .hero-grid.has-sides{grid-template-columns:1fr; grid-template-areas:"mid" "l" "r";} .hero-right{margin-top:0;} }
+  @media (min-width:1101px){
+    .hero{background:linear-gradient(90deg, var(--surface-2), #fff 30%, #fff 70%, var(--surface-2)); margin-inline:calc(-1 * max(16px, env(safe-area-inset-left,0px))); padding-inline:48px;}
+    .hero-grid.has-sides{grid-template-columns:clamp(210px,20vw,300px) minmax(0,1fr) clamp(210px,20vw,300px); grid-template-areas:"l mid r"; gap:32px; align-items:center;}
+    .hero-side{margin-top:0;}
+    .hero-photo{display:block;}
+    .hero-card{flex:none;}
+  }
   .btn{
     font-family:var(--font-body); font-weight:600; font-size:15px; text-decoration:none;
     border-radius:6px; padding:13px 24px; display:inline-flex; align-items:center; gap:8px;
@@ -505,8 +522,13 @@
   </div>
 
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
+    <div class="wrap hero-grid has-sides">
+      <aside class="hero-side hero-left" aria-label="AMC notes and question bank">
+        <img class="hero-photo" src="https://images.pexels.com/photos/5407243/pexels-photo-5407243.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600&amp;h=660&amp;fit=crop" alt="A doctor studying on a laptop" width="600" height="660" loading="lazy">
+        <a class="hero-card" href="#products" data-hero-amc><span class="hero-card-tag">AMC notes</span><strong>29 subjects in one place</strong><span>Notes and practice questions, read online</span></a>
+        <a class="hero-card" href="#products" data-hero-amc><span class="hero-card-tag">Question bank</span><strong>4,000+ questions</strong><span>With explanations and your score, included with the notes</span></a>
+      </aside>
+      <div class="hero-mid">
         <span class="eyebrow">AMC &middot; USMLE</span>
         <h1>One guiding hand for every path a medical degree can take you.</h1>
         <p class="hero-sub">A mentorship-led coaching practice for doctors preparing for the Australian Medical Council exams and USMLE — built around a roadmap for <em style="font-style:italic;">your</em> pathway, not a generic syllabus.</p>
@@ -520,6 +542,11 @@
           <div><strong>MCQ&nbsp;+&nbsp;OSCE</strong>exam-pattern mock drills</div>
         </div>
       </div>
+      <aside class="hero-side hero-right" aria-label="Mock exams and mentoring">
+        <a class="hero-card" href="#mock-exams"><span class="hero-card-tag">AMC mock exams</span><strong>6 full-length mocks</strong><span>150 adaptive questions each, with an estimated score</span></a>
+        <a class="hero-card" href="#sessions"><span class="hero-card-tag">1:1 mentoring</span><strong>Your own roadmap</strong><span>For your AMC or USMLE pathway</span></a>
+        <img class="hero-photo" src="https://images.pexels.com/photos/4989147/pexels-photo-4989147.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600&amp;h=660&amp;fit=crop" alt="A smiling doctor writing notes" width="600" height="660" loading="lazy">
+      </aside>
     </div>
   </section>
 
@@ -1109,6 +1136,9 @@
     };
 
     var tabs = document.querySelectorAll('.tab');
+    document.querySelectorAll('[data-hero-amc]').forEach(function(a){   // the price cards sit under the AMC tab
+      a.addEventListener('click', function(){ var t = document.querySelector('.tab[data-exam="amc"]'); if(t) t.click(); });
+    });
     var panelCountry = document.getElementById('panelCountry');
     var panelTitle = document.getElementById('panelTitle');
     var panelDesc = document.getElementById('panelDesc');
