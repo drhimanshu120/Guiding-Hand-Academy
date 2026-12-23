@@ -195,7 +195,7 @@
     var chip = el('span',{class:'until' + (days !== null && days <= 30 ? ' soon' : ''), text: until ? 'Access until ' + niceDate(until) + ' · ' + days + ' days left' : 'Access with no end date'});
     var search = el('input',{class:'search',type:'search',placeholder:'Search a subject…','aria-label':'Search a subject'});
     var libCard = card([chip, el('h1',{text:'AMC MCQ Notes & Resource Material'}),
-      el('p',{class:'sub',text:'28 subjects of notes and practice questions. Tap a subject to read.'}),
+      el('p',{class:'sub',text:'29 subjects of notes and practice questions. Tap a subject to read.'}),
       el('div',{class:'note',text:'These notes are for your own study and are view-only. Downloading, printing and sharing are switched off, and your email is printed across every page. Screenshots are not allowed: after 5 attempts your access ends.'}),
       el('p',{},[el('a',{class:'btn',href:'qbank.html',text:'Practise with the question bank →'})]),
       search, grid]);
