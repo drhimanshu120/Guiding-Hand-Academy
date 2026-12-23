@@ -162,7 +162,16 @@
   /* ---------- protection (a deterrent: no website can block screenshots outright) ---------- */
   var guardOn = false, resumeTimer = null;
   function hideWarning(){ var w = document.getElementById('warnbox'); if(w) w.parentNode.removeChild(w); }
+  var lastReport = {};
+  function record(kind){
+    if(!user || !current) return;
+    var now = Date.now();
+    if(lastReport[kind] && now - lastReport[kind] < 15000) return;
+    lastReport[kind] = now;
+    try{ client.rpc('content_report', { p_kind: kind, p_doc: openFile }).then(function(){}, function(){}); }catch(e){}
+  }
   function report(kind){
+    record(kind);
     if(kind !== 'screenshot_key') return;
     hideWarning();
     var ok = el('button',{class:'btn',type:'button',text:'I understand',onclick:function(){ hideWarning(); document.body.classList.remove('paused'); }});

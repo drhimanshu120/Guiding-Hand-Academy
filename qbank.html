@@ -116,6 +116,29 @@
   }
   function oops(){ fail('Something went wrong. Please check your connection and try again.'); }
 
+  /* record screenshot / print / save keys (a deterrent: phones and most screen capture cannot be detected) */
+  var lastReport = {};
+  function report(kind){
+    if(!user) return;
+    var now = Date.now();
+    if(lastReport[kind] && now - lastReport[kind] < 15000) return;
+    lastReport[kind] = now;
+    try{ client.rpc('content_report', { p_kind: kind, p_doc: 'question-bank' }).then(function(){}, function(){}); }catch(e){}
+  }
+  function shot(){
+    report('screenshot_key');
+    try{ navigator.clipboard.writeText(' '); }catch(e){}
+    alert('Screenshots of the question bank are not allowed. This attempt has been recorded.');
+  }
+  document.addEventListener('keydown', function(e){
+    var k = String(e.key || '').toLowerCase();
+    if(e.metaKey && e.shiftKey && (/^Digit[3-6]$/.test(e.code || '') || k === 's')) return shot();
+    if(e.ctrlKey && e.shiftKey && k === 's') return shot();
+    if((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (k === 'p' || k === 's')){ e.preventDefault(); report(k === 'p' ? 'print_attempt' : 'save_attempt'); }
+    if(k === 'f12' || (e.ctrlKey && e.shiftKey && 'ijc'.indexOf(k) > -1 && k.length === 1)) report('devtools_key');
+  });
+  document.addEventListener('keyup', function(e){ if(String(e.key).toLowerCase() === 'printscreen') shot(); });
+
   function init(){
     client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     client.auth.getSession().then(function(r){
