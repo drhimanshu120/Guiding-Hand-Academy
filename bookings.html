@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>1:1 bookings · Guiding Hand Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#F4F7FB; --card:#FFFFFF; --fg:#141C36; --muted:#525C73;
+    --accent:#1673D6; --navy:#141C36; --line:rgba(22,115,214,0.18);
+    color-scheme: light;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:'Poppins',-apple-system,BlinkMacSystemFont,sans-serif;font-size:16px;line-height:1.55}
+  header{background:var(--navy);color:#fff}
+  header div{max-width:760px;margin:0 auto;padding:14px 20px}
+  header a{color:#fff;text-decoration:none;font-weight:600}
+  main{max-width:760px;margin:0 auto;padding:24px 20px 80px}
+  h1{font-size:1.5rem;margin:0 0 4px} h2{font-size:1.15rem;margin:30px 0 10px}
+  p{margin:6px 0} .muted{color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px;overflow-wrap:anywhere}
+  .day-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--fg);padding:9px 6px}
+  button:disabled{cursor:default;opacity:.55}
+  .slot{font-weight:600;font-size:14px} .slot small{display:block;font-weight:400;font-size:12px}
+  .slot.open{background:#E7F6EC;border-color:#9BD3AE}
+  .slot.closed{background:#F1F2F4;color:var(--muted)}
+  .slot.booked{background:var(--accent);border-color:var(--accent);color:#fff;opacity:1}
+  .whole{font-size:13px;padding:6px 12px}
+  @media (max-width:480px){ .slots{grid-template-columns:repeat(2,minmax(0,1fr))} }
+</style>
+</head>
+<body>
+<header><div><a href="index.html">&larr; Guiding Hand Academy</a></div></header>
+<main>
+  <h1>1:1 bookings</h1>
+  <p class="muted" id="state">Loading&hellip;</p>
+  <div id="content" hidden>
+    <h2>Booked sessions</h2>
+    <div id="bookings"></div>
+    <h2>Your availability</h2>
+    <p class="muted">Green = students can book it. Tap a time to close or open it. All times are India time.</p>
+    <div id="days"></div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script>
+(function(){
+  var TIMES = ['7:00', '7:30', '8:00', '8:30'];
+  var state = document.getElementById('state'), content = document.getElementById('content');
+  function element(tag, text, className){
+    var el = document.createElement(tag);
+    if(text) el.textContent = text;
+    if(className) el.className = className;
+    return el;
+  }
+  function dayText(day){
+    return new Date(day + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', timeZone:'UTC' }).replace(',', '');
+  }
+  function say(text){ state.textContent = text; state.hidden = !text; }
+  if(!window.supabase) return say('The page could not load. Please refresh.');
+  var client = window.supabase.createClient('https://dtidjuhprrrkxmnouqpa.supabase.co', 'sb_publishable_GZ_4vLpIIcMgMNVl7Cm46g_HxK3wOva');
+
+  function set(day, slot, open){
+    say('Saving\u2026');
+    client.rpc('session_set', { p_day: day, p_slot: slot, p_open: open }).then(function(r){
+      if(r.error || r.data !== 'ok') return say('That was not saved. Please try again.');
+      load();
+    }).then(null, function(){ say('That was not saved. Please try again.'); });
+  }
+
+  function draw(data){
+    var list = document.getElementById('bookings'), days = document.getElementById('days');
+    list.textContent = ''; days.textContent = '';
+    if(!data.bookings.length) list.appendChild(element('p', 'No paid sessions yet.', 'muted'));
+    data.bookings.forEach(function(b){
+      var card = element('div', '', 'card');
+      card.appendChild(element('p', dayText(b.day) + ', ' + TIMES[b.slot] + ' PM \u00b7 ' + b.exam
+        + (b.status === 'clash' ? ' \u00b7 TIME CLASH: email them to pick another' : '')));
+      card.appendChild(element('p', b.name + ' \u00b7 ' + b.stage, 'muted'));
+      var mail = element('a', b.email); mail.href = 'mailto:' + b.email;
+      var line = element('p', '', 'muted'); line.appendChild(mail); card.appendChild(line);
+      if(b.topic) card.appendChild(element('p', b.topic, 'muted'));
+      list.appendChild(card);
+    });
+    data.days.slice(1).forEach(function(d){   // bookings start from tomorrow
+      var card = element('div', '', 'card'), head = element('div', '', 'day-head');
+      var any = d.slots.some(Boolean);
+      head.appendChild(element('strong', dayText(d.day)));
+      var whole = element('button', any ? 'Close this day' : 'Open this day', 'whole');
+      whole.type = 'button';
+      whole.addEventListener('click', function(){ set(d.day, null, !any); });
+      head.appendChild(whole); card.appendChild(head);
+      var slots = element('div', '', 'slots');
+      d.slots.forEach(function(open, n){
+        var booked = data.bookings.filter(function(b){ return b.day === d.day && b.slot === n && b.status === 'paid'; })[0];
+        var btn = element('button', '', 'slot ' + (booked ? 'booked' : open ? 'open' : 'closed'));
+        btn.type = 'button'; btn.disabled = !!booked;
+        btn.appendChild(element('span', TIMES[n] + ' PM'));
+        btn.appendChild(element('small', booked ? 'Booked' : open ? 'Open' : 'Closed'));
+        btn.addEventListener('click', function(){ set(d.day, n, !open); });
+        slots.appendChild(btn);
+      });
+      card.appendChild(slots); days.appendChild(card);
+    });
+  }
+
+  function load(){
+    client.rpc('session_admin').then(function(r){
+      if(r.error || !r.data){
+        content.hidden = true;
+        return say('This page is only for the academy owner. Log in on the main page with the owner account, then open it again.');
+      }
+      say(''); content.hidden = false; draw(r.data);
+    }).then(null, function(){ say('The page could not load. Please refresh.'); });
+  }
+  load();
+})();
+</script>
+</body>
+</html>
