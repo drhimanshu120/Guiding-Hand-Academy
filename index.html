@@ -1034,6 +1034,16 @@
     <p class="auth-switch">Already have an account? <button class="auth-link" type="button" data-go="login">Log in</button></p>
   </form>
 
+  <form class="auth-view" data-view="code" hidden>
+    <h2>Enter your code</h2>
+    <p class="auth-sub">We emailed a 6-digit code to <strong data-code-email></strong>. Check your Spam folder too.</p>
+    <div class="field"><label for="cdCode">6-digit code</label><input id="cdCode" name="code" inputmode="numeric" autocomplete="one-time-code" required></div>
+    <button class="btn btn-primary" type="submit">Confirm email</button>
+    <p class="auth-switch"><button class="auth-link" type="button" id="codeResend">Send a new code</button></p>
+    <p class="auth-switch">No code? If you already have an account, <button class="auth-link" type="button" data-go="login">log in</button> instead.</p>
+    <p class="auth-switch"><button class="auth-link" type="button" data-go="signup">Use a different email</button></p>
+  </form>
+
   <form class="auth-view" data-view="login" hidden>
     <h2>Log in</h2>
     <p class="auth-sub" data-buying>Welcome back.</p>
@@ -1621,6 +1631,24 @@
       }catch(e){}
       return null;
     }
+    var CODE = 'gha-code-email';
+    function codeEmail(value){
+      try{
+        if(value === undefined){
+          var v = JSON.parse(localStorage.getItem(CODE) || 'null');
+          return v && Date.now() - v.t < 36e5 ? v.e : null;
+        }
+        if(value) localStorage.setItem(CODE, JSON.stringify({ e: value, t: Date.now() })); else localStorage.removeItem(CODE);
+      }catch(e){}
+      return value === undefined ? waitingFor : (waitingFor = value || null);
+    }
+    var waitingFor = null;
+    function showCode(email){
+      codeEmail(email);
+      dialog.querySelector('[data-code-email]').textContent = email;
+      show('code');
+      document.getElementById('cdCode').focus();
+    }
     function say(text, isError){
       status.textContent = text || '';
       status.classList.toggle('error', !!isError);
@@ -1893,6 +1921,8 @@
         show('newpass');
       } else if(event === 'INITIAL_SESSION' && user && hash.get('access_token')){
         if(!goAfter()) show(pending() ? 'buy' : 'account');   // came back from the confirmation email
+      } else if(event === 'INITIAL_SESSION' && !user && codeEmail()){
+        showCode(codeEmail());
       } else if(event === 'INITIAL_SESSION'){
         var want = new URLSearchParams(location.search).get('sample');   // sent here by the samples page
         if(want && /^[a-z-]+$/.test(want)){
@@ -1947,7 +1977,7 @@
     dialog.querySelectorAll('[data-go]').forEach(function(b){
       b.addEventListener('click', function(){ show(b.dataset.go); });
     });
-    document.getElementById('authClose').addEventListener('click', function(){ dialog.close(); });
+    document.getElementById('authClose').addEventListener('click', function(){ codeEmail(''); dialog.close(); });
 
     var actions = {
       signup: function(f){
@@ -1957,13 +1987,30 @@
         }).then(function(r){
           if(r.error) throw r.error;
           if(r.data.session){ setUser(r.data.session.user); done(); }
-          else say('Check your email and click the confirmation link. Already registered? Log in instead.');
+          else showCode(f.get('email'));
         });
       },
       login: function(f){
-        return client.auth.signInWithPassword({ email: f.get('email'), password: f.get('password') }).then(function(r){
+        var email = f.get('email');
+        return client.auth.signInWithPassword({ email: email, password: f.get('password') }).then(function(r){
+          if(r.error && (r.error.code === 'email_not_confirmed' || /not confirmed/i.test(r.error.message))){
+            return client.auth.resend({ type: 'signup', email: email }).then(function(x){
+              showCode(email);
+              if(x.error) say(x.error.message, true); else say('Your email is not confirmed yet, so we sent you a code.');
+            });
+          }
           if(r.error) throw r.error;
-          setUser(r.data.user); done();
+          codeEmail(''); setUser(r.data.user); done();
+        });
+      },
+      code: function(f){
+        var email = codeEmail();
+        if(!email){ show('signup'); return Promise.resolve(); }
+        var token = String(f.get('code')).replace(/\D/g, '');
+        return client.auth.verifyOtp({ email: email, token: token, type: 'email' }).then(function(r){
+          if(r.error && r.error.code === 'otp_expired') throw new Error('That code is wrong or has expired. Check it, or send a new one.');
+          if(r.error) throw r.error;
+          codeEmail(''); setUser(r.data.session.user); done();
         });
       },
       forgot: function(f){
@@ -1980,6 +2027,20 @@
       }
     };
     function done(){ if(!goAfter()) show(pending() ? 'buy' : 'account'); }
+    document.getElementById('codeResend').addEventListener('click', function(){
+      var btn = this, email = codeEmail();
+      if(!email){ show('signup'); return; }
+      btn.disabled = true;
+      say('Sending…');
+      client.auth.resend({ type: 'signup', email: email }).then(function(r){
+        if(r.error) throw r.error;
+        codeEmail(email);
+        say('A new code is on its way. Only the newest code works.');
+      }).catch(function(err){
+        say(err && err.message ? err.message : 'Could not send it. Please try again.', true);
+      }).then(function(){ btn.disabled = false; });
+    });
+    dialog.addEventListener('cancel', function(){ codeEmail(''); });
     document.querySelectorAll('[data-sample]').forEach(function(a){
       a.addEventListener('click', function(e){
         if(user) return;                       // already signed in: the link opens the sample
