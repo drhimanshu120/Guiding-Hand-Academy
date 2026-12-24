@@ -356,6 +356,12 @@
     box-shadow:0 24px 70px rgba(16,33,61,0.28);
   }
   .auth-dialog::backdrop{background:rgba(16,33,61,0.5);}
+  .auth-dialog.with-form{width:min(680px, calc(100vw - 24px)); padding:24px 18px;}
+  #formBox iframe{display:block; width:100%; height:min(62dvh, 640px); border:1px solid var(--line); border-radius:12px; background:#fff;}
+  .form-help{font-size:12.5px; color:var(--muted); margin:10px 0 4px; text-align:center;}
+  .form-help a{color:var(--accent-2);}
+  .form-help .auth-link{font-size:12.5px;}
+  [data-view="buy"].need-form #payOnline, [data-view="buy"].need-form #payChecking, [data-view="buy"].need-form #payManual{display:none;}
   .auth-dialog h2{font-size:26px; margin:0 36px 8px 0;}
   .auth-close{position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--muted); font-size:20px; line-height:1; cursor:pointer;}
   .auth-view[hidden]{display:none;}
@@ -1094,9 +1100,15 @@
     <h2>Complete your purchase</h2>
     <p class="auth-sub" data-item></p>
     <div id="sessionStep" hidden>
-      <p class="auth-sub"><strong>Step 1.</strong> Fill the booking form: choose your date and time and tell us about you.</p>
-      <a class="btn btn-ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSdW6CYzwqG1rJvQcHkQQtCVYAJ8U5JezeknxppKgGNlh2Zb2Q/viewform" target="_blank" rel="noopener">Open the booking form</a>
-      <p class="auth-sub" style="margin-top:18px;"><strong>Step 2.</strong> Pay to confirm your slot.</p>
+      <div id="formBefore">
+        <p class="auth-sub"><strong>Step 1.</strong> Fill this booking form. Payment opens by itself when you press <strong>Submit</strong>.</p>
+        <div id="formBox"></div>
+        <p class="form-help"><button class="auth-link" type="button" id="formSkip">Already sent the form? Go to payment</button> &middot; <a href="https://docs.google.com/forms/d/e/1FAIpQLSdW6CYzwqG1rJvQcHkQQtCVYAJ8U5JezeknxppKgGNlh2Zb2Q/viewform" target="_blank" rel="noopener">Form not showing? Open it in a new tab</a></p>
+      </div>
+      <div id="formAfter" hidden>
+        <p class="auth-sub"><strong>Booking form done &#10003;</strong></p>
+        <p class="auth-sub"><strong>Step 2.</strong> Pay to confirm your slot.</p>
+      </div>
     </div>
     <div id="payOnline" hidden>
       <p class="auth-sub" id="payNote"></p>
@@ -1543,10 +1555,54 @@
         .then(function(r){ payReady[key] = !!(r.data && r.data.ready); return payReady[key]; })
         .then(null, function(){ return false; });
     }
+    var BOOKING_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdW6CYzwqG1rJvQcHkQQtCVYAJ8U5JezeknxppKgGNlh2Zb2Q/viewform';
+    var formSent = '';   // who has sent the booking form, and for which session
+    function formTag(key){ return (user ? user.id : '') + ':' + key; }
+    function isSession(key){ return !!key && key.indexOf('session') === 0; }
+    function sessionView(key){
+      var session = isSession(key), sent = session && formSent === formTag(key);
+      document.getElementById('sessionStep').hidden = !session;
+      dialog.querySelector('[data-view="buy"]').classList.toggle('need-form', session && !sent);
+      dialog.classList.toggle('with-form', session && !sent);
+      if(!session) return;
+      document.getElementById('formBefore').hidden = sent;
+      document.getElementById('formAfter').hidden = !sent;
+      if(!sent) loadForm(key);
+    }
+    function loadForm(key){
+      var box = document.getElementById('formBox'), tag = formTag(key);
+      if(box.dataset.tag === tag) return;   // keep whatever they have typed
+      box.dataset.tag = tag;
+      var frame = document.createElement('iframe'), loads = 0;
+      frame.title = 'Session booking form';
+      frame.src = BOOKING_FORM + '?embedded=true' + (user ? '&usp=pp_url&entry.372654486=' + encodeURIComponent(user.email) : '');
+      frame.addEventListener('load', function(){
+        // the first load is the form; the second is Google's "your response is recorded" page
+        if(++loads === 2 && box.dataset.tag === tag) formDone(key);
+      });
+      box.textContent = '';
+      box.appendChild(frame);
+    }
+    function formDone(key){
+      var item = pending();
+      if(!user || productOf(item) !== key) return;
+      formSent = formTag(key);
+      sessionView(key);
+      dialog.scrollTop = 0;
+      checkPay(key).then(function(ok){
+        var buying = dialog.open && !dialog.querySelector('[data-view="buy"]').hidden;
+        if(ok && buying && pending() === item) payNow();   // straight to payment
+      });
+    }
+    function clearForm(){
+      var box = document.getElementById('formBox');
+      formSent = ''; box.dataset.tag = ''; box.textContent = '';
+    }
+    document.getElementById('formSkip').addEventListener('click', function(){ formDone(productOf(pending())); });
     function usePayView(item){
       var online = document.getElementById('payOnline'), manual = document.getElementById('payManual'), checking = document.getElementById('payChecking');
       var key = productOf(item);
-      document.getElementById('sessionStep').hidden = !(key && key.indexOf('session') === 0);
+      sessionView(key);
       online.hidden = true;
       if(!user || !key){ checking.hidden = true; manual.hidden = false; return; }
       if(payReady[key]){ document.getElementById('payNote').textContent = PRODUCTS[key].note; checking.hidden = true; manual.hidden = true; online.hidden = false; return; }
@@ -1571,7 +1627,9 @@
     function showPaid(payment){
       show('paid');
       var telegram = document.getElementById('paidTelegram');
-      telegram.hidden = payment.product.indexOf('session') !== 0;
+      var formWasSent = formSent === formTag(payment.product);
+      telegram.hidden = !isSession(payment.product) || formWasSent;
+      if(isSession(payment.product)) clearForm();
       var tries = 0, state = document.getElementById('paidState');
       state.textContent = 'Confirming your payment…';
       var again = function(){
@@ -1582,7 +1640,7 @@
         client.functions.invoke('razorpay', { body:{ action:'verify',
           order_id: payment.order_id, payment_id: payment.payment_id, signature: payment.signature } })
           .then(function(r){
-            if(r.data && r.data.result === 'granted') state.textContent = PRODUCTS[payment.product].done;
+            if(r.data && r.data.result === 'granted') state.textContent = formWasSent && isSession(payment.product) ? 'Done — your session is paid. We will email you the meeting link.' : PRODUCTS[payment.product].done;
             else again();
           }).then(null, again);
       };
@@ -1590,7 +1648,7 @@
     }
     function payNow(){
       var btn = document.getElementById('payNow');
-      var key = productOf(pending());
+      var item = pending(), key = productOf(item);
       if(!key) return;
       var cur = document.getElementById('prCurrency') || document.getElementById('mxCurrency');
       var currency = (key === 'mock6' || key === 'amc-notes' || key === 'amc-bundle') && cur ? cur.value : 'INR';
@@ -1613,6 +1671,11 @@
             description: PRODUCTS[key].description,
             prefill: { name: meta.full_name || '', email: user.email },
             theme: { color: '#141C36' },
+            modal: { ondismiss: function(){
+              if(!isSession(key)) return;   // bring them back so the Pay button is still there
+              pending(item); show('buy');
+              say('Payment not completed. Press Pay securely when you are ready.', true);
+            } },
             handler: function(done){
               showPaid({ product: key, order_id: d.order_id, payment_id: done.razorpay_payment_id, signature: done.razorpay_signature });
             }
@@ -1671,6 +1734,7 @@
       });
       if(view === 'buy') usePayView(item);
       dialog.classList.toggle('wide', view === 'account');
+      if(view !== 'buy') dialog.classList.remove('with-form');
       if(view === 'account') renderDash();
       if(!dialog.open) dialog.showModal();
     }
