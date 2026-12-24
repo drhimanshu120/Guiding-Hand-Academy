@@ -625,7 +625,7 @@
             <span class="prod-tag">Mock exams</span>
             <h4>AMC Mock Exams</h4>
             <div class="prod-price" id="prMockAmt">A$210</div>
-            <div class="prod-time">2 months of access</div>
+            <div class="prod-time">4 months of access</div>
             <div class="prod-per" id="prMockPer">Just A$35 per mock exam</div>
             <ul class="prod-list">
               <li>6 full-length, 150-question adaptive mock exams</li>
@@ -712,7 +712,7 @@
             <li>Adaptive engine, with an estimated 0&ndash;500 score and likely range</li>
             <li>Every answer explained, with references</li>
             <li>Results by patient group to target weak areas</li>
-            <li>2 months of access from the day you buy</li>
+            <li>4 months of access from the day you buy</li>
             <li>Sit them on any device, just like real exam time</li>
           </ul>
           <a class="btn btn-primary" href="#contact" data-mock-buy>Get the 6 mock exams</a>
@@ -1526,7 +1526,7 @@
     function goAfter(){ var to = after(); if(!to || !user) return false; after(''); location.href = to; return true; }
     // Prices are set in the payment function; "name" is how a purchase is recognised.
     var PRODUCTS = {
-      mock6: { name:'AMC Mock Exams', description:'6 AMC-style mock exams, 2 months access',
+      mock6: { name:'AMC Mock Exams', description:'6 AMC-style mock exams, 4 months access',
         note:'Your mock exams unlock on this account as soon as the payment is confirmed:',
         done:'Done — your mock exams are ready.' },
       'session-amc': { name:'1:1 Mentoring Session - AMC', description:'30-minute AMC mentoring session',
@@ -1922,7 +1922,7 @@
         var promo = element('div', '', 'mock-promo');
         var txt = element('div');
         txt.appendChild(element('h4', 'AMC-style adaptive mock exams'));
-        txt.appendChild(element('p', 'Six full-length exams built to the AMC CAT MCQ format: 150 questions, 3½ hours, no going back, scored on the 0–500 scale. Two months of access.'));
+        txt.appendChild(element('p', 'Six full-length exams built to the AMC CAT MCQ format: 150 questions, 3½ hours, no going back, scored on the 0–500 scale. Four months of access.'));
         var more = element('a', 'See the mock exams', 'btn');
         more.href = '#mock-exams';
         more.addEventListener('click', function(){ dialog.close(); });
@@ -2037,7 +2037,7 @@
     document.querySelectorAll('[data-mock-buy]').forEach(function(btn){
       btn.addEventListener('click', function(e){
         var amt = document.getElementById(btn.closest('#products') ? 'prMockAmt' : 'mxAmt');
-        buy(e, 'AMC Mock Exams, 6 full exams, 2 months access (' + amt.textContent + ')');
+        buy(e, 'AMC Mock Exams, 6 full exams, 4 months access (' + amt.textContent + ')');
       });
     });
 
