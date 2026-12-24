@@ -1036,12 +1036,14 @@
 
   <form class="auth-view" data-view="code" hidden>
     <h2>Enter your code</h2>
-    <p class="auth-sub">We emailed a 6-digit code to <strong data-code-email></strong>. Check your Spam folder too.</p>
+    <p class="auth-sub" data-mode="signup">We emailed a 6-digit code to <strong data-code-email></strong>. Check your Spam folder too.</p>
+    <p class="auth-sub" data-mode="reset" hidden>If <strong data-code-email></strong> has an account, we have emailed it a 6-digit code. Check your Spam folder too.</p>
     <div class="field"><label for="cdCode">6-digit code</label><input id="cdCode" name="code" inputmode="numeric" autocomplete="one-time-code" required></div>
-    <button class="btn btn-primary" type="submit">Confirm email</button>
+    <button class="btn btn-primary" type="submit" id="codeGo">Confirm email</button>
     <p class="auth-switch"><button class="auth-link" type="button" id="codeResend">Send a new code</button></p>
-    <p class="auth-switch">No code? If you already have an account, <button class="auth-link" type="button" data-go="login">log in</button> instead.</p>
-    <p class="auth-switch"><button class="auth-link" type="button" data-go="signup">Use a different email</button></p>
+    <p class="auth-switch" data-mode="signup">No code? If you already have an account, <button class="auth-link" type="button" data-go="login">log in</button> instead.</p>
+    <p class="auth-switch" data-mode="signup"><button class="auth-link" type="button" data-go="signup">Use a different email</button></p>
+    <p class="auth-switch" data-mode="reset" hidden><button class="auth-link" type="button" data-go="forgot">Use a different email</button></p>
   </form>
 
   <form class="auth-view" data-view="login" hidden>
@@ -1056,9 +1058,9 @@
 
   <form class="auth-view" data-view="forgot" hidden>
     <h2>Reset your password</h2>
-    <p class="auth-sub">We will email you a link to choose a new one.</p>
+    <p class="auth-sub">We will email you a 6-digit code so you can choose a new one.</p>
     <div class="field"><label for="fpEmail">Email</label><input id="fpEmail" name="email" type="email" autocomplete="email" required></div>
-    <button class="btn btn-primary" type="submit">Send reset link</button>
+    <button class="btn btn-primary" type="submit">Send code</button>
     <p class="auth-switch"><button class="auth-link" type="button" data-go="login">Back to log in</button></p>
   </form>
 
@@ -1631,21 +1633,24 @@
       }catch(e){}
       return null;
     }
-    var CODE = 'gha-code-email';
-    function codeEmail(value){
+    var CODE = 'gha-code-email', waiting = null;   // { e: email, m: 'signup' or 'reset' }
+    function codeWait(value){
       try{
         if(value === undefined){
           var v = JSON.parse(localStorage.getItem(CODE) || 'null');
-          return v && Date.now() - v.t < 36e5 ? v.e : null;
+          return v && Date.now() - v.t < 36e5 ? v : null;
         }
-        if(value) localStorage.setItem(CODE, JSON.stringify({ e: value, t: Date.now() })); else localStorage.removeItem(CODE);
+        if(value) localStorage.setItem(CODE, JSON.stringify({ e: value.e, m: value.m, t: Date.now() })); else localStorage.removeItem(CODE);
       }catch(e){}
-      return value === undefined ? waitingFor : (waitingFor = value || null);
+      return value === undefined ? waiting : (waiting = value);
     }
-    var waitingFor = null;
-    function showCode(email){
-      codeEmail(email);
-      dialog.querySelector('[data-code-email]').textContent = email;
+    function showCode(email, mode){
+      mode = mode === 'reset' ? 'reset' : 'signup';
+      codeWait({ e: email, m: mode });
+      dialog.querySelectorAll('[data-code-email]').forEach(function(el){ el.textContent = email; });
+      dialog.querySelectorAll('[data-mode]').forEach(function(el){ el.hidden = el.dataset.mode !== mode; });
+      document.getElementById('codeGo').textContent = mode === 'reset' ? 'Continue' : 'Confirm email';
+      document.getElementById('cdCode').value = '';
       show('code');
       document.getElementById('cdCode').focus();
     }
@@ -1921,8 +1926,8 @@
         show('newpass');
       } else if(event === 'INITIAL_SESSION' && user && hash.get('access_token')){
         if(!goAfter()) show(pending() ? 'buy' : 'account');   // came back from the confirmation email
-      } else if(event === 'INITIAL_SESSION' && !user && codeEmail()){
-        showCode(codeEmail());
+      } else if(event === 'INITIAL_SESSION' && !user && codeWait()){
+        showCode(codeWait().e, codeWait().m);
       } else if(event === 'INITIAL_SESSION'){
         var want = new URLSearchParams(location.search).get('sample');   // sent here by the samples page
         if(want && /^[a-z-]+$/.test(want)){
@@ -1977,7 +1982,7 @@
     dialog.querySelectorAll('[data-go]').forEach(function(b){
       b.addEventListener('click', function(){ show(b.dataset.go); });
     });
-    document.getElementById('authClose').addEventListener('click', function(){ codeEmail(''); dialog.close(); });
+    document.getElementById('authClose').addEventListener('click', function(){ codeWait(null); dialog.close(); });
 
     var actions = {
       signup: function(f){
@@ -2000,23 +2005,25 @@
             });
           }
           if(r.error) throw r.error;
-          codeEmail(''); setUser(r.data.user); done();
+          codeWait(null); setUser(r.data.user); done();
         });
       },
       code: function(f){
-        var email = codeEmail();
-        if(!email){ show('signup'); return Promise.resolve(); }
+        var w = codeWait();
+        if(!w){ show('signup'); return Promise.resolve(); }
         var token = String(f.get('code')).replace(/\D/g, '');
-        return client.auth.verifyOtp({ email: email, token: token, type: 'email' }).then(function(r){
+        return client.auth.verifyOtp({ email: w.e, token: token, type: w.m === 'reset' ? 'recovery' : 'email' }).then(function(r){
           if(r.error && r.error.code === 'otp_expired') throw new Error('That code is wrong or has expired. Check it, or send a new one.');
           if(r.error) throw r.error;
-          codeEmail(''); setUser(r.data.session.user); done();
+          codeWait(null); setUser(r.data.session.user);
+          if(w.m === 'reset') show('newpass'); else done();
         });
       },
       forgot: function(f){
-        return client.auth.resetPasswordForEmail(f.get('email'), { redirectTo: siteUrl }).then(function(r){
+        var email = f.get('email');
+        return client.auth.resetPasswordForEmail(email, { redirectTo: siteUrl }).then(function(r){
           if(r.error) throw r.error;
-          say('If that email has an account, a reset link is on its way.');
+          showCode(email, 'reset');
         });
       },
       newpass: function(f){
@@ -2028,19 +2035,22 @@
     };
     function done(){ if(!goAfter()) show(pending() ? 'buy' : 'account'); }
     document.getElementById('codeResend').addEventListener('click', function(){
-      var btn = this, email = codeEmail();
-      if(!email){ show('signup'); return; }
+      var btn = this, w = codeWait();
+      if(!w){ show('signup'); return; }
       btn.disabled = true;
-      say('Sending…');
-      client.auth.resend({ type: 'signup', email: email }).then(function(r){
+      say('Sending\u2026');
+      var send = w.m === 'reset'
+        ? client.auth.resetPasswordForEmail(w.e, { redirectTo: siteUrl })
+        : client.auth.resend({ type: 'signup', email: w.e });
+      send.then(function(r){
         if(r.error) throw r.error;
-        codeEmail(email);
+        codeWait(w);
         say('A new code is on its way. Only the newest code works.');
       }).catch(function(err){
         say(err && err.message ? err.message : 'Could not send it. Please try again.', true);
       }).then(function(){ btn.disabled = false; });
     });
-    dialog.addEventListener('cancel', function(){ codeEmail(''); });
+    dialog.addEventListener('cancel', function(){ codeWait(null); });
     document.querySelectorAll('[data-sample]').forEach(function(a){
       a.addEventListener('click', function(e){
         if(user) return;                       // already signed in: the link opens the sample
