@@ -1984,12 +1984,25 @@
     });
     document.getElementById('authClose').addEventListener('click', function(){ codeWait(null); dialog.close(); });
 
+    // The email service now and then refuses a send for a moment, so try once more before showing an error.
+    function mailed(send){
+      function failed(r){ return r.error && r.error.status >= 500 && /sending .*email/i.test(r.error.message || ''); }
+      return send().then(function(r){
+        if(!failed(r)) return r;
+        return new Promise(function(wait){ setTimeout(wait, 3000); }).then(send).then(function(again){
+          if(failed(again)) again.error = new Error('We could not send the email just now. Please try again in a minute.');
+          return again;
+        });
+      });
+    }
+
     var actions = {
       signup: function(f){
-        return client.auth.signUp({
+        var details = {
           email: f.get('email'), password: f.get('password'),
           options: { emailRedirectTo: siteUrl, data: { full_name: f.get('name').trim() } }
-        }).then(function(r){
+        };
+        return mailed(function(){ return client.auth.signUp(details); }).then(function(r){
           if(r.error) throw r.error;
           if(r.data.session){ setUser(r.data.session.user); done(); }
           else showCode(f.get('email'));
@@ -1999,7 +2012,7 @@
         var email = f.get('email');
         return client.auth.signInWithPassword({ email: email, password: f.get('password') }).then(function(r){
           if(r.error && (r.error.code === 'email_not_confirmed' || /not confirmed/i.test(r.error.message))){
-            return client.auth.resend({ type: 'signup', email: email }).then(function(x){
+            return mailed(function(){ return client.auth.resend({ type: 'signup', email: email }); }).then(function(x){
               showCode(email);
               if(x.error) say(x.error.message, true); else say('Your email is not confirmed yet, so we sent you a code.');
             });
@@ -2021,7 +2034,7 @@
       },
       forgot: function(f){
         var email = f.get('email');
-        return client.auth.resetPasswordForEmail(email, { redirectTo: siteUrl }).then(function(r){
+        return mailed(function(){ return client.auth.resetPasswordForEmail(email, { redirectTo: siteUrl }); }).then(function(r){
           if(r.error) throw r.error;
           showCode(email, 'reset');
         });
@@ -2039,10 +2052,11 @@
       if(!w){ show('signup'); return; }
       btn.disabled = true;
       say('Sending\u2026');
-      var send = w.m === 'reset'
-        ? client.auth.resetPasswordForEmail(w.e, { redirectTo: siteUrl })
-        : client.auth.resend({ type: 'signup', email: w.e });
-      send.then(function(r){
+      mailed(function(){
+        return w.m === 'reset'
+          ? client.auth.resetPasswordForEmail(w.e, { redirectTo: siteUrl })
+          : client.auth.resend({ type: 'signup', email: w.e });
+      }).then(function(r){
         if(r.error) throw r.error;
         codeWait(w);
         say('A new code is on its way. Only the newest code works.');
