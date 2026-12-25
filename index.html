@@ -603,7 +603,7 @@
             <div><strong>Always up to date</strong><span>Kept up to date with the latest updates, and readable on any device, any time.</span></div>
             <div><strong>Easy on your wallet</strong><span>You do not need to spend heavily to prepare well. A complete resource at an affordable price, with 3 extra months of access free.</span></div>
           </div>
-          <p class="prod-offer-save"><b>Get the notes, question bank and mock exams together and save <span id="prOfferSave">A$100</span>.</b> Everything you need for exam day, in one purchase.</p>
+          <p class="prod-offer-save"><b>Get the notes, question bank and mock exams together and save <span id="prOfferSave">A$63</span>.</b> Everything you need for exam day, in one purchase.</p>
         </div>
         <div class="prod-grid">
 
@@ -627,9 +627,9 @@
           <div class="prod-card">
             <span class="prod-tag">Mock exams</span>
             <h4>AMC Mock Exams</h4>
-            <div class="prod-price" id="prMockAmt">A$210</div>
+            <div class="prod-price" id="prMockAmt">A$126</div>
             <div class="prod-time">4 months of access</div>
-            <div class="prod-per" id="prMockPer">Just A$35 per mock exam</div>
+            <div class="prod-per" id="prMockPer">Just A$21 per mock exam</div>
             <ul class="prod-list">
               <li>6 full-length, 150-question adaptive mock exams</li>
               <li>Estimated 0&ndash;500 score with a likely range</li>
@@ -643,12 +643,12 @@
             <span class="prod-badge">Best value</span>
             <span class="prod-tag">Both</span>
             <h4>Notes + Question Bank + Mocks</h4>
-            <div class="prod-price" id="prBundleAmt">A$360</div>
+            <div class="prod-price" id="prBundleAmt">A$313</div>
             <div class="prod-time">9 months of access &middot; 6 months + 3 months free</div>
             <ul class="prod-list">
               <li>All the AMC MCQ notes and the 4,000+ question bank</li>
               <li>All 6 full-length mock exams</li>
-              <li id="prSave">Save A$100 compared with buying them separately</li>
+              <li id="prSave">Save A$63 compared with buying them separately</li>
             </ul>
             <a class="btn btn-primary" href="#contact" data-bundle-buy>Get both</a>
           </div>
@@ -776,8 +776,8 @@
             <label for="mxCurrency">Show the price in</label>
             <select id="mxCurrency"></select>
           </div>
-          <div class="mx-amt" id="mxAmt">A$210</div>
-          <div class="mx-per" id="mxPer">About A$35 per mock exam</div>
+          <div class="mx-amt" id="mxAmt">A$126</div>
+          <div class="mx-per" id="mxPer">About A$21 per mock exam</div>
           <button type="button" class="mx-upi" id="mxUpi" hidden>In India? Pay &#8377;6,000 by UPI</button>
           <ul class="mx-list">
             <li>6 complete 150-question mock exams</li>
@@ -788,7 +788,7 @@
             <li>Sit them on any device, just like real exam time</li>
           </ul>
           <a class="btn btn-primary" href="#contact" data-mock-buy>Get the 6 mock exams</a>
-          <p class="mx-note" id="mxNote">Other currencies are approximate equivalents of A$210 at today&rsquo;s exchange rate. You see the exact amount before you pay.</p>
+          <p class="mx-note" id="mxNote">Other currencies are approximate equivalents of A$126 at today&rsquo;s exchange rate. You see the exact amount before you pay.</p>
         </aside>
       </div>
 
@@ -1271,12 +1271,12 @@
       });
     });
 
-    // --- Mock exam price (A$210 base; other currencies are rounded equivalents at the 18 Dec 2026 rate) ---
+    // --- Mock exam price (A$126 base; other currencies are rounded equivalents at the 18 Dec 2026 rate) ---
     var mockPrices = {
-      AUD: ['A$', 210],      USD: ['$', 135],       GBP: ['£', 106],       EUR: ['€', 126],
-      CAD: ['C$', 195],      NZD: ['NZ$', 253],     INR: ['₹', 6000],     PKR: ['PKR ', 37400],
-      BDT: ['৳', 16800],     PHP: ['₱', 8700],      NGN: ['₦', 187000],    ZAR: ['R', 2390],
-      AED: ['AED ', 495]
+      AUD: ['A$', 126],      USD: ['$', 81],       GBP: ['£', 64],       EUR: ['€', 76],
+      CAD: ['C$', 117],      NZD: ['NZ$', 152],     INR: ['₹', 6000],     PKR: ['PKR ', 22400],
+      BDT: ['৳', 10100],     PHP: ['₱', 5200],      NGN: ['₦', 112200],    ZAR: ['R', 1430],
+      AED: ['AED ', 297]
     };
     var mockNames = {
       AUD:'Australia · A$ AUD', USD:'USA · $ USD', GBP:'UK · £ GBP', EUR:'Europe · € EUR', CAD:'Canada · C$ CAD',
@@ -1323,10 +1323,10 @@
       var showMock = function(){
         var p = mockPrices[mxCurrency.value];
         document.getElementById('mxAmt').textContent = p[0] + fmt(p[1]);
-        document.getElementById('mxPer').textContent = mxCurrency.value === 'AUD' ? 'Just A$35 per mock exam' : mxCurrency.value === 'INR' ? 'About ' + p[0] + fmt(p[1] / 6) + ' per mock exam' : 'Equivalent to A$210 · about ' + p[0] + fmt(p[1] / 6) + ' per mock exam';
+        document.getElementById('mxPer').textContent = mxCurrency.value === 'AUD' ? 'Just A$21 per mock exam' : mxCurrency.value === 'INR' ? 'About ' + p[0] + fmt(p[1] / 6) + ' per mock exam' : 'Equivalent to A$126 · about ' + p[0] + fmt(p[1] / 6) + ' per mock exam';
         document.getElementById('mxNote').textContent = mxCurrency.value === 'AUD'
           ? 'Priced in Australian dollars.'
-          : mxCurrency.value === 'INR' ? 'Priced in Indian rupees.' : 'Approximate equivalent of A$210. You see the exact amount before you pay.';
+          : mxCurrency.value === 'INR' ? 'Priced in Indian rupees.' : 'Approximate equivalent of A$126. You see the exact amount before you pay.';
         upi.hidden = !inIndia || mxCurrency.value === 'INR';
       };
       var guess = startCurrency(), inIndia = false, upi = document.getElementById('mxUpi');   // own currency first, A$ if unknown
@@ -1349,7 +1349,7 @@
       BDT: ['৳', 20000], PHP: ['₱', 10350], NGN: ['₦', 222600], ZAR: ['R', 2845],
       AED: ['AED ', 590]
     };
-    var bundlePrices = { AUD:360, USD:232, GBP:181, EUR:216, CAD:334, NZD:433, INR:20000, PKR:64000, BDT:29000, PHP:14900, NGN:320000, ZAR:4100, AED:850 };
+    var bundlePrices = { AUD:313, USD:202, GBP:157, EUR:188, CAD:290, NZD:377, INR:20000, PKR:55700, BDT:25200, PHP:13000, NGN:278000, ZAR:3570, AED:739 };
     var prCurrency = document.getElementById('prCurrency');
     if(prCurrency){
       Object.keys(notesPrices).forEach(function(code){
