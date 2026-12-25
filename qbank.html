@@ -278,14 +278,15 @@
       el('div',{class:'mark',text:'Licensed to ' + user.email + ' · Guiding Hand Academy · not for sharing'})]);
     box.appendChild(watermark());
 
-    (q.images || []).forEach(function(name){
-      var img = el('img',{alt:'Picture for this question'});
-      pics.appendChild(img);
+    function addPicture(host, name, alt){
+      var img = el('img',{alt:alt});
+      host.appendChild(img);
       client.storage.from(BUCKET).download(name).then(function(r){
         if(r.error) throw r.error;
         var u = URL.createObjectURL(r.data); shownUrls.push(u); img.src = u;
       }).then(null, function(){ if(img.parentNode) img.parentNode.replaceChild(el('p',{class:'error',text:'The picture could not be loaded.'}), img); });
-    });
+    }
+    (q.images || []).forEach(function(name){ addPicture(pics, name, 'Picture for this question'); });
 
     function check(){
       if(picked === null || answered) return;
@@ -300,6 +301,11 @@
         });
         while(actions.firstChild) actions.removeChild(actions.firstChild);
         var expl = el('div',{class:'expl'}); paragraphs(expl, r.explanation);
+        if(r.expl_images && r.expl_images.length){
+          var explPics = el('div',{class:'pics'});
+          expl.insertBefore(explPics, expl.querySelector('h4'));   // before "Learning points" and "References"
+          r.expl_images.forEach(function(name){ addPicture(explPics, name, 'Picture for the explanation'); });
+        }
         after.appendChild(el('div',{class:'verdict ' + (r.correct ? 'right' : 'wrong'),role:'status',
           text: r.correct ? 'Correct' : 'Not quite. The answer is ' + String.fromCharCode(65 + r.answer)}));
         after.appendChild(el('p',{class:'sub',text:'This session: ' + scoreText(session.good, session.done)}));
