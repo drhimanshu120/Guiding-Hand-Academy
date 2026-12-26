@@ -1302,9 +1302,11 @@
     };
 
     var tabs = document.querySelectorAll('.tab');
-    document.querySelectorAll('[data-hero-amc]').forEach(function(a){   // the price cards sit under the AMC tab
-      a.addEventListener('click', function(){ var t = document.querySelector('.tab[data-exam="amc"]'); if(t) t.click(); });
-    });
+    document.addEventListener('click', function(e){   // the AMC price cards and mock exams sit under the AMC tab
+      if(!e.target.closest || !e.target.closest('[data-hero-amc], a[href="#mock-exams"]')) return;
+      var t = document.querySelector('.tab[data-exam="amc"]');
+      if(t && !t.classList.contains('active')){ t.click(); renderExam('amc'); }
+    }, true);
     var panelCountry = document.getElementById('panelCountry');
     var panelTitle = document.getElementById('panelTitle');
     var panelDesc = document.getElementById('panelDesc');
@@ -1319,6 +1321,7 @@
       var prod = document.getElementById('products'); if(prod) prod.hidden = key !== 'amc';
       var prodUs = document.getElementById('productsUsmle'); if(prodUs) prodUs.hidden = key !== 'usmle';
       var prodNeet = document.getElementById('productsNeet'); if(prodNeet) prodNeet.hidden = key !== 'neetpg';
+      var mx = document.getElementById('mock-exams'); if(mx) mx.hidden = key !== 'amc';
       panelSteps.innerHTML = '';
       e.steps.forEach(function(step, i){
         var li = document.createElement('li');
