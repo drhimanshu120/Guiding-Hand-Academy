@@ -146,6 +146,29 @@
   .hero-strip div{font-family:var(--font-mono); font-size:12px; color:var(--muted); letter-spacing:.03em;}
   .hero-strip strong{display:block; font-family:var(--font-display); font-size:23px; color:var(--fg); font-weight:600;}
 
+  /* ---------- Choose your pathway, and one page per pathway ---------- */
+  .choose{margin-top:34px;}
+  .choose-title{font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--navy); margin-bottom:12px;}
+  .choose-row{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; max-width:520px; margin-inline:auto;}
+  .choose-row .btn{flex-direction:column; justify-content:center; gap:0; padding:13px 8px; font-size:17px; line-height:1.3;}
+  .choose-row small{font-size:12px; font-weight:500; opacity:.85;}
+  .choose-compare{display:inline-block; margin-top:14px; font-size:14px; font-weight:600; color:var(--accent);}
+  .path-head{display:none; text-align:center; padding-top:30px;}
+  .path-head h1{font-size:clamp(28px,4vw,42px); line-height:1.15; margin:14px 0 16px; color:var(--navy);}
+  .path-back{font-size:14px; font-weight:600; color:var(--accent); text-decoration:none;}
+  .path-switch{display:flex; justify-content:center; gap:8px; flex-wrap:wrap;}
+  .path-switch a{padding:9px 18px; border-radius:6px; border:1px solid var(--line-strong); color:var(--fg); text-decoration:none; font-size:14px; font-weight:600;}
+  .path-switch a[aria-current="page"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+  body[data-path] .path-head{display:block;}
+  body[data-path] :is(.banner, .hero, main > .rule, #why, #process, #quotes, #programs .section-head, #programs .tabs, .dock){display:none;}
+  body[data-path] #programs{padding-top:14px;}
+  body[data-path] .batch-card:not([data-p]), body[data-path] .session-card:not([data-p]){display:none;}
+  body[data-path="amc"] :is(.batch-card, .session-card):not([data-p="amc"]){display:none;}
+  body[data-path="usmle"] :is(.batch-card, .session-card):not([data-p="usmle"]){display:none;}
+  body[data-path="neetpg"] :is(.batch-card, .session-card):not([data-p="neetpg"]){display:none;}
+  body[data-path="neetpg"] #batches{display:none;}
+  body[data-path] .session-grid{grid-template-columns:minmax(0,420px); justify-content:center;}
+
   /* ---------- Programs (tabbed) ---------- */
   .section-head{max-width:64ch; margin-inline:auto; text-align:center;}
   .section-head h2{font-size:clamp(26px,3.2vw,38px); margin-top:14px;}
@@ -372,6 +395,14 @@
   .form-help a{color:var(--accent-2);}
   .form-help .auth-link{font-size:12.5px;}
   [data-view="buy"].need-form #payOnline, [data-view="buy"].need-form #payChecking, [data-view="buy"].need-form #payManual{display:none;}
+  .tp-days{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:16px;}
+  .tp-times{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:12px;}
+  .tp{padding:9px 4px; border-radius:10px; border:1px solid var(--line-strong); background:#fff; color:var(--navy); font:600 13.5px var(--font-body); cursor:pointer; line-height:1.35;}
+  .tp small{display:block; font-weight:500; font-size:11px; color:var(--muted);}
+  .tp[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+  .tp[aria-pressed="true"] small{color:var(--accent-ink);}
+  .tp:disabled{opacity:.4; cursor:not-allowed;}
+  .tp-label{font-size:13px; font-weight:700; color:var(--navy); margin-bottom:8px;}
   .auth-dialog h2{font-size:26px; margin:0 36px 8px 0;}
   .auth-close{position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--muted); font-size:20px; line-height:1; cursor:pointer;}
   .auth-view[hidden]{display:none;}
@@ -532,6 +563,16 @@
 
 <main id="top">
 
+  <div class="path-head wrap" id="pathHead">
+    <a class="path-back" href="#top">&larr; Home</a>
+    <h1 id="pathTitle"></h1>
+    <nav class="path-switch" aria-label="Other pathways">
+      <a href="#amc">AMC</a>
+      <a href="#usmle">USMLE</a>
+      <a href="#neetpg">NEET PG</a>
+    </nav>
+  </div>
+
   <div class="banner">
     <img src="https://images.pexels.com/photos/6129494/pexels-photo-6129494.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920" alt="A team of doctors and nurses standing together in a hospital corridor">
     <p>AMC, USMLE &amp; NEET&nbsp;PG</p>
@@ -547,9 +588,14 @@
         <span class="eyebrow">AMC &middot; USMLE &middot; NEET&nbsp;PG</span>
         <h1>One guiding hand for every path a medical degree can take you.</h1>
         <p class="hero-sub">A mentorship-led coaching practice for doctors preparing for the Australian Medical Council exams, USMLE and NEET&nbsp;PG — built around a roadmap for <em style="font-style:italic;">your</em> pathway, not a generic syllabus.</p>
-        <div class="hero-ctas">
-          <a class="btn btn-primary" href="#contact">Book a pathway assessment</a>
-          <a class="btn btn-ghost" href="#programs">Compare the three pathways</a>
+        <div class="choose" role="group" aria-labelledby="chooseTitle">
+          <p class="choose-title" id="chooseTitle">Choose Your Pathway</p>
+          <div class="choose-row">
+            <a class="btn btn-primary" href="#amc">AMC<small>Australia</small></a>
+            <a class="btn btn-primary" href="#usmle">USMLE<small>USA</small></a>
+            <a class="btn btn-primary" href="#neetpg">NEET PG<small>India</small></a>
+          </div>
+          <a class="choose-compare" href="#programs">Compare the three pathways</a>
         </div>
         <div class="hero-strip">
           <div><strong>3</strong>exam pathways covered</div>
@@ -772,7 +818,7 @@
             <ul class="prod-list">
               <li>One-to-one, just you and your mentor</li>
               <li>Pay for one hour at a time</li>
-              <li>We arrange the time with you after payment</li>
+              <li>Pick your date and time before you pay: Monday to Friday and Sunday, 2 to 8 PM India time</li>
             </ul>
             <a class="btn btn-primary" href="#contact" data-usmle-buy="usmle-1to1">Book 1 hour</a>
           </div>
@@ -903,7 +949,7 @@
         </div>
 
       <div class="session-grid reveal">
-        <div class="session-card" data-cur="AUD">
+        <div class="session-card" data-cur="AUD" data-p="amc">
           <h3>AMC 1:1 Mentoring</h3>
           <p class="desc">A focused 30-minute call on your AMC pathway: MCQ and Clinical exam strategy, study plan review, or your own questions.</p>
           <div class="session-price">A$25</div>
@@ -911,15 +957,15 @@
           <div class="session-meta">30 minutes &middot; Google Meet or Zoom</div>
           <a class="btn btn-primary" href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener" data-session-buy="session-amc">Book AMC session</a>
         </div>
-        <div class="session-card" data-cur="USD">
+        <div class="session-card" data-cur="USD" data-p="usmle">
           <h3>USMLE 1:1 Mentoring</h3>
-          <p class="desc">A focused 30-minute call on your USMLE pathway: Step exam strategy, study plan review, the Match, or your own questions.</p>
+          <p class="desc">A focused 30-minute call on your USMLE pathway: Step exam strategy, study plan review, the Match, or your own questions. Pick your date and time before you pay.</p>
           <div class="session-price">US$16</div>
           <div class="session-meta session-note">Equivalent to &#8377;1,500 &middot; billed in INR</div>
           <div class="session-meta">30 minutes &middot; Google Meet or Zoom</div>
           <a class="btn btn-primary" href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener" data-session-buy="session-usmle">Book USMLE session</a>
         </div>
-        <div class="session-card">
+        <div class="session-card" data-p="neetpg">
           <h3>NEET PG 1:1 Mentoring</h3>
           <p class="desc">A focused 30-minute call on your NEET PG preparation: GT performance, study plan and revision review, or your own questions.</p>
           <div class="session-price">&#8377;899</div>
@@ -941,7 +987,7 @@
         <p>Live cohort classes with a fixed study calendar, for doctors who want a structured, group-paced track alongside or instead of 1:1 mentoring.</p>
       </div>
       <div class="batch-grid reveal">
-        <div class="batch-card">
+        <div class="batch-card" data-p="amc">
           <span class="panel-country">Australia</span>
           <h3>AMC — 3 Month Batch</h3>
           <p class="desc">An accelerated cohort covering the AMC CAT MCQ blueprint end to end, for candidates sitting the exam soon.</p>
@@ -952,7 +998,7 @@
           </ul>
           <a class="btn btn-ghost" href="#contact">Contact for pricing</a>
         </div>
-        <div class="batch-card">
+        <div class="batch-card" data-p="amc">
           <span class="panel-country">Australia</span>
           <h3>AMC — 6 Month Batch</h3>
           <p class="desc">A comprehensive track for candidates building from the ground up, through MCQ and into Clinical exam preparation.</p>
@@ -962,7 +1008,7 @@
           </ul>
           <a class="btn btn-ghost" href="#contact">Contact for pricing</a>
         </div>
-        <div class="batch-card">
+        <div class="batch-card" data-p="usmle">
           <span class="panel-country">United States</span>
           <h3>USMLE — 3 Month Batch</h3>
           <p class="desc">A focused cohort for one USMLE step at a time, built around a tight, exam-dated schedule.</p>
@@ -973,7 +1019,7 @@
           </ul>
           <a class="btn btn-ghost" href="#contact">Contact for pricing</a>
         </div>
-        <div class="batch-card">
+        <div class="batch-card" data-p="usmle">
           <span class="panel-country">United States</span>
           <h3>USMLE — 6 Month Batch</h3>
           <p class="desc">A full-length track spanning Step 1 and Step 2 CK preparation, for candidates planning their whole Match timeline.</p>
@@ -1239,6 +1285,21 @@
   <div class="auth-view" data-view="buy" hidden>
     <h2>Complete your purchase</h2>
     <p class="auth-sub" data-item></p>
+    <div id="timeStep" hidden>
+      <div id="timeBefore">
+        <p class="auth-sub"><strong>Step 1.</strong> Pick a date and time. Times are India time (IST).</p>
+        <p class="tp-label">Date</p>
+        <div class="tp-days" id="tpDays" role="group" aria-label="Date"></div>
+        <p class="tp-label">Start time</p>
+        <div class="tp-times" id="tpTimes" role="group" aria-label="Start time"></div>
+        <p class="form-help" id="tpNote"></p>
+        <button class="btn btn-primary" type="button" id="tpGo" disabled>Continue to payment</button>
+      </div>
+      <div id="timeAfter" hidden>
+        <p class="auth-sub"><strong id="tpChosen"></strong> <button class="auth-link" type="button" id="tpChange">Change</button></p>
+        <p class="auth-sub"><strong>Step 2.</strong> Pay to confirm your slot.</p>
+      </div>
+    </div>
     <div id="sessionStep" hidden>
       <div id="formBefore">
         <p class="auth-sub"><strong>Step 1.</strong> Fill this booking form. Payment opens by itself when you press <strong>Submit</strong>.</p>
@@ -1338,6 +1399,39 @@
       });
     }
     renderExam('amc');
+
+    // Each pathway has its own page address: #amc, #usmle, #neetpg
+    var homeTitle = document.title;
+    function showPath(){
+      var want = location.hash.slice(1), was = document.body.getAttribute('data-path');
+      var target = want && /^[a-z-]+$/.test(want) ? document.getElementById(want) : null;
+      if(exams.hasOwnProperty(want)){
+        document.body.setAttribute('data-path', want);
+      } else if(was){
+        if(want === 'mock-exams') document.body.setAttribute('data-path', 'amc');
+        else if(!want || (target && !target.getClientRects().length) || want === 'top') document.body.removeAttribute('data-path');
+        else if(!target) return;
+      } else return;
+      var now = document.body.getAttribute('data-path');
+      if(now){
+        tabs.forEach(function(t){
+          var on = t.dataset.exam === now;
+          t.classList.toggle('active', on); t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        renderExam(now);
+        document.getElementById('pathTitle').textContent = exams[now].title + ' \u00B7 ' + exams[now].country;
+        document.querySelectorAll('.path-switch a').forEach(function(a){
+          if(a.getAttribute('href') === '#' + now) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        });
+      }
+      document.title = now ? exams[now].title + ' \u00B7 Guiding Hand Academy' : homeTitle;
+      // the sections that just appeared or disappeared move everything, so scroll after the change
+      if(now && exams.hasOwnProperty(want)) window.scrollTo({ top:0, behavior:'instant' });
+      else if(target) target.scrollIntoView({ behavior:'instant' });
+      else window.scrollTo({ top:0, behavior:'instant' });
+    }
+    window.addEventListener('hashchange', showPath);
+    showPath();
 
     tabs.forEach(function(tab){
       tab.addEventListener('click', function(){
@@ -1747,11 +1841,104 @@
     var formSent = '';   // who has sent the booking form, and for which session
     function formTag(key){ return (user ? user.id : '') + ':' + key; }
     function isSession(key){ return !!key && key.indexOf('session') === 0; }
+    // --- USMLE 1:1: the student picks a date and time before paying (India time; Mon-Fri and Sunday, 2-8 PM) ---
+    var TIMED = { 'session-usmle':30, 'usmle-1to1':60 };   // minutes
+    var noPicker = false;   // true if the booking database is not there yet: the old way is used
+    var picked = null;      // the time held for this student: { key, uid, day, time }
+    var days = [], pickDay = '', pickTime = '';
+    function isTimed(key){ return !!TIMED[key] && !noPicker; }
+    function chosen(key){ return picked && user && picked.key === key && picked.uid === user.id ? picked : null; }
+    function noteFor(key){ return isTimed(key) ? 'We will email the meeting link for your session to this address:' : PRODUCTS[key].note; }
+    function istDate(day, time){ return new Date(day + 'T' + time + ':00+05:30'); }
+    function fmtDay(day){ return istDate(day, '12:00').toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', timeZone:'Asia/Kolkata' }); }
+    function fmtTime(time){ var h = +time.slice(0, 2); return ((h + 11) % 12 + 1) + ':' + time.slice(3) + (h < 12 ? ' AM' : ' PM'); }
+    function localTime(day, time){   // the same moment on the student's own clock, if it is not India time
+      var d = istDate(day, time);
+      return d.getTimezoneOffset() === -330 ? '' : d.toLocaleString('en-GB', { weekday:'short', hour:'numeric', minute:'2-digit', hour12:true });
+    }
+    function whenText(day, time){
+      var mine = localTime(day, time);
+      return fmtDay(day) + ', ' + fmtTime(time) + ' India time' + (mine ? ' (your time: ' + mine + ')' : '');
+    }
+    function tpButton(label, small, pressed, off, click){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tp'; b.textContent = label; b.disabled = off;
+      b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      if(small){ var x = document.createElement('small'); x.textContent = small; b.appendChild(x); }
+      b.addEventListener('click', click);
+      return b;
+    }
+    function drawTimes(){
+      var dayBox = document.getElementById('tpDays'), timeBox = document.getElementById('tpTimes');
+      var current = days.filter(function(d){ return d.day === pickDay; })[0];
+      dayBox.textContent = ''; timeBox.textContent = '';
+      days.forEach(function(d){
+        var full = !d.times.some(function(t){ return t.free; });
+        dayBox.appendChild(tpButton(fmtDay(d.day), full ? 'Full' : '', d.day === pickDay, full, function(){ pickDay = d.day; pickTime = ''; drawTimes(); }));
+      });
+      (current ? current.times : []).forEach(function(t){
+        var mine = localTime(pickDay, t.at);
+        timeBox.appendChild(tpButton(fmtTime(t.at), t.free ? mine : 'Booked', t.at === pickTime, !t.free, function(){ pickTime = t.at; drawTimes(); }));
+      });
+      document.getElementById('tpGo').disabled = !pickTime;
+      document.getElementById('tpNote').textContent = pickTime ? 'You chose ' + whenText(pickDay, pickTime) : (current ? '' : 'No free times right now. Please message us on Telegram.');
+    }
+    function loadTimes(key){
+      var item = pending();
+      document.getElementById('tpDays').textContent = ''; document.getElementById('tpTimes').textContent = '';
+      document.getElementById('tpGo').disabled = true;
+      document.getElementById('tpNote').textContent = 'Loading free times…';
+      var failed = function(){ document.getElementById('tpNote').textContent = 'Could not load the free times. Close this window and try again.'; };
+      client.rpc('usmle_times', { p_product:key }).then(function(r){
+        if(pending() !== item) return;
+        if(r.error && r.error.code === 'PGRST202'){ noPicker = true; return usePayView(item); }
+        if(r.error || !r.data) return failed();
+        days = r.data;
+        var open = days.filter(function(d){ return d.times.some(function(t){ return t.free; }); });
+        var same = open.filter(function(d){ return d.day === pickDay; })[0];
+        if(!same){ pickDay = open.length ? open[0].day : ''; pickTime = ''; }
+        else if(!same.times.some(function(t){ return t.at === pickTime && t.free; })) pickTime = '';
+        drawTimes();
+      }).then(null, failed);
+    }
+    // Keeps the time for 20 minutes while the student pays. Answers 'ok', 'taken', ...
+    function holdTime(key, day, time){
+      return client.rpc('usmle_hold', { p_product:key, p_day:day, p_time:time }).then(function(r){
+        if(r.error) throw r.error;
+        return r.data;
+      });
+    }
+    function holdProblem(why){
+      return why === 'taken' ? 'Someone has just taken that time. Please pick another one.'
+        : why === 'too_many' ? 'Too many tries today. Please message us on Telegram.'
+        : 'That time could not be kept for you. Please pick another one.';
+    }
+    document.getElementById('tpGo').addEventListener('click', function(){
+      var btn = this, item = pending(), key = productOf(item), day = pickDay, time = pickTime;
+      if(!user || !isTimed(key) || !time) return;
+      btn.disabled = true; say('Keeping that time for you…');
+      holdTime(key, day, time).then(function(why){
+        if(pending() !== item) return;
+        say('');
+        if(why === 'ok'){ picked = { key:key, uid:user.id, day:day, time:time }; usePayView(item); dialog.scrollTop = 0; return; }
+        pickTime = ''; loadTimes(key); say(holdProblem(why), true);
+      }).then(null, function(){ btn.disabled = false; say('That did not work. Please check your connection and try again.', true); });
+    });
+    document.getElementById('tpChange').addEventListener('click', function(){ picked = null; say(''); usePayView(pending()); });
     function sessionView(key){
-      var session = isSession(key), sent = session && formSent === formTag(key);
+      var timed = isTimed(key), mine = timed ? chosen(key) : null;
+      var session = isSession(key) && !timed, sent = session && formSent === formTag(key);
       document.getElementById('sessionStep').hidden = !session;
-      dialog.querySelector('[data-view="buy"]').classList.toggle('need-form', session && !sent);
+      document.getElementById('timeStep').hidden = !timed;
+      dialog.querySelector('[data-view="buy"]').classList.toggle('need-form', (session && !sent) || (timed && !mine));
       dialog.classList.toggle('with-form', session && !sent);
+      if(timed){
+        document.getElementById('timeBefore').hidden = !!mine;
+        document.getElementById('timeAfter').hidden = !mine;
+        if(mine) document.getElementById('tpChosen').textContent = whenText(mine.day, mine.time);
+        else if(user) loadTimes(key);
+        return;
+      }
       if(!session) return;
       document.getElementById('formBefore').hidden = sent;
       document.getElementById('formAfter').hidden = !sent;
@@ -1779,7 +1966,7 @@
       dialog.scrollTop = 0;
       checkPay(key).then(function(ok){
         var buying = dialog.open && !dialog.querySelector('[data-view="buy"]').hidden;
-        if(ok && buying && pending() === item) payNow();   // straight to payment
+        if(ok && buying && pending() === item) payNow();   // straight to payment (booking-form sessions)
       });
     }
     function clearForm(){
@@ -1793,12 +1980,12 @@
       sessionView(key);
       online.hidden = true;
       if(!user || !key){ checking.hidden = true; manual.hidden = false; return; }
-      if(payReady[key]){ document.getElementById('payNote').textContent = PRODUCTS[key].note; checking.hidden = true; manual.hidden = true; online.hidden = false; return; }
+      if(payReady[key]){ document.getElementById('payNote').textContent = noteFor(key); checking.hidden = true; manual.hidden = true; online.hidden = false; return; }
       manual.hidden = true; checking.hidden = false;      // a short "getting ready" message, Telegram only if online payment is really unavailable
       checkPay(key).then(function(ok){
         if(pending() !== item) return;
         checking.hidden = true;
-        if(ok){ document.getElementById('payNote').textContent = PRODUCTS[key].note; online.hidden = false; manual.hidden = true; }
+        if(ok){ document.getElementById('payNote').textContent = noteFor(key); online.hidden = false; manual.hidden = true; }
         else manual.hidden = false;
       });
     }
@@ -1813,10 +2000,12 @@
       });
     }
     function showPaid(payment){
+      var booked = isTimed(payment.product) ? chosen(payment.product) : null;
+      if(booked) picked = null;
       show('paid');
       var telegram = document.getElementById('paidTelegram');
       var formWasSent = formSent === formTag(payment.product);
-      telegram.hidden = !isSession(payment.product) || formWasSent;
+      telegram.hidden = !isSession(payment.product) || isTimed(payment.product) || formWasSent;
       if(isSession(payment.product)) clearForm();
       var tries = 0, state = document.getElementById('paidState');
       state.textContent = 'Confirming your payment…';
@@ -1828,20 +2017,31 @@
         client.functions.invoke('razorpay', { body:{ action:'verify',
           order_id: payment.order_id, payment_id: payment.payment_id, signature: payment.signature } })
           .then(function(r){
-            if(r.data && r.data.result === 'granted') state.textContent = formWasSent && isSession(payment.product) ? 'Done — your session is paid. We will email you the meeting link.' : PRODUCTS[payment.product].done;
+            if(r.data && r.data.result === 'granted') state.textContent = booked ? 'Done — your session is booked for ' + whenText(booked.day, booked.time) + '. We will email you the meeting link.'
+              : formWasSent && isSession(payment.product) ? 'Done — your session is paid. We will email you the meeting link.' : PRODUCTS[payment.product].done;
             else again();
           }).then(null, again);
       };
       confirm();
     }
-    function payNow(){
+    function payNow(again){
       var btn = document.getElementById('payNow');
       var item = pending(), key = productOf(item);
       if(!key) return;
       var cur = document.getElementById('prCurrency') || document.getElementById('mxCurrency');
       var currency = (key === 'mock6' || key === 'amc-notes' || key === 'amc-bundle') && cur ? cur.value : 'INR';
       if(key.indexOf('usmle-') === 0) currency = document.getElementById('usCurrency').value;
+      var mine = isTimed(key) ? chosen(key) : null;
+      if(isTimed(key) && !mine) return usePayView(item);
       btn.disabled = true; say('Opening secure checkout…');
+      if(mine && !again){
+        holdTime(key, mine.day, mine.time).then(function(why){
+          btn.disabled = false;
+          if(why === 'ok') return payNow(true);
+          picked = null; usePayView(item); say(holdProblem(why), true);
+        }).then(null, function(){ btn.disabled = false; say('Checkout could not be opened. Please check your connection and try again.', true); });
+        return;
+      }
       Promise.all([ client.functions.invoke('razorpay', { body:{ action:'order', product:key, currency:currency } }), loadCheckout() ])
         .then(function(res){
           var r = res[0], d = r.data;
@@ -1861,7 +2061,7 @@
             prefill: { name: meta.full_name || '', email: user.email },
             theme: { color: '#141C36' },
             modal: { ondismiss: function(){
-              if(!isSession(key)) return;   // bring them back so the Pay button is still there
+              if(!isSession(key) && !isTimed(key)) return;   // bring them back so the Pay button is still there
               pending(item); show('buy');
               say('Payment not completed. Press Pay securely when you are ready.', true);
             } },
@@ -1875,7 +2075,7 @@
           say('Checkout could not be opened. Please check your connection and try again.', true);
         });
     }
-    document.getElementById('payNow').addEventListener('click', payNow);
+    document.getElementById('payNow').addEventListener('click', function(){ payNow(); });
     function pending(value){
       try{
         if(value === undefined) return localStorage.getItem(PENDING);
@@ -2014,9 +2214,13 @@
       var request = dashRequest;
       dashState.hidden = false;
       dashState.textContent = 'Loading…';
-      client.from('purchases').select('item_name,purchased_on,valid_until,note')
-        .order('purchased_on', { ascending:false })
-        .then(function(r){
+      var booked = {};   // payment note -> the USMLE session time
+      var times = client.rpc('usmle_mine').then(function(r){
+        (r.data || []).forEach(function(b){ booked[b.note] = whenText(b.day, b.time); });
+      }, function(){});
+      times.then(function(){
+        return client.from('purchases').select('item_name,purchased_on,valid_until,note').order('purchased_on', { ascending:false });
+      }).then(function(r){
           if(request !== dashRequest) return;
           if(r.error) throw r.error;
           if(!r.data.length){
@@ -2030,6 +2234,7 @@
             var key = productOf(row.item_name), book = key && PRODUCTS[key].file;
             if(key && key.indexOf('session') === 0) v = { badge:'Paid', tone:'', line:'Fill the booking form if you have not yet' };
             if(key && key.indexOf('usmle-') === 0) v = { badge:'Paid', tone:'', line:'We will email you the details' };
+            if(booked[row.note]) v = { badge:'Booked', tone:'', line:'Your session: ' + booked[row.note] };
             if(key && key.indexOf('neetpg-') === 0) v = { badge:'Paid', tone:'', line:'Reply to our email with your WhatsApp number' };
             var item = element('li', '', 'dash-item');
             if(/mock/i.test(row.item_name)) item.setAttribute('data-mock-row', v.tone === 'expired' ? 'old' : 'live');
