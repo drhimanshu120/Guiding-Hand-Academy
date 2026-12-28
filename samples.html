@@ -117,7 +117,7 @@
     { id:'ethics', name:'Ethics', pages:15 },
     { id:'infectious-diseases', name:'Infectious Diseases', pages:12 },
     { id:'pediatrics', name:'Pediatrics', pages:25 },
-    { id:'radiology', name:'Radiology', pages:25 }
+    { id:'radiology', name:'Radiology', pages:16, v:4 }
   ];
   function wanted(){ var h = location.hash.slice(1); return SAMPLES.filter(function(s){ return s.id === h; })[0] || null; }
   function fetchDoc(file){
@@ -126,7 +126,7 @@
       return r.data.arrayBuffer();
     });
   }
-  function open(s){ history.replaceState(null, '', '#' + s.id); openReader(s.name + ' – free sample', 'sample-' + s.id + '-v3.pdf'); }
+  function open(s){ history.replaceState(null, '', '#' + s.id); openReader(s.name + ' – free sample', 'sample-' + s.id + '-v' + (s.v || 3) + '.pdf'); }
   function toList(){ history.replaceState(null, '', location.pathname); showList(); }
 
   function init(){
