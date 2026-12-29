@@ -116,7 +116,7 @@
     { id:'dermatology', name:'Dermatology', pages:16 },
     { id:'ethics', name:'Ethics', pages:15 },
     { id:'infectious-diseases', name:'Infectious Diseases', pages:12 },
-    { id:'pediatrics', name:'Pediatrics', pages:25 },
+    { id:'pediatrics', name:'Pediatrics', pages:25, v:4 },
     { id:'radiology', name:'Radiology', pages:16, v:4 }
   ];
   function wanted(){ var h = location.hash.slice(1); return SAMPLES.filter(function(s){ return s.id === h; })[0] || null; }
