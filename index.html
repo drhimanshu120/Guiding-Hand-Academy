@@ -1192,12 +1192,18 @@
         <li><a href="#why">Why Us</a></li>
         <li><a href="#process">Process</a></li>
         <li><a href="#contact">Contact</a></li>
+        <li><a href="policies.html">Terms, refunds and privacy</a></li>
       </ul>
     </div>
     <p class="disclaimer">AMC, USMLE and NEET&nbsp;PG are examinations administered by their respective bodies — the Australian Medical Council, the ECFMG/NBME and the National Board of Examinations in Medical Sciences. Guiding Hand Academy is an independent coaching provider and is not affiliated with, endorsed by, or acting on behalf of any of these organizations.</p>
     <p class="copyright">© 2026 Guiding Hand Academy. All rights reserved.</p>
   </div>
 </footer>
+
+<dialog id="policyDialog" aria-label="Terms, refunds and privacy" style="padding:0;border:0;border-radius:14px;width:min(720px,100vw - 16px);height:min(900px,100dvh - 16px);max-width:none;max-height:none;overflow:hidden">
+  <button type="button" id="policyClose" aria-label="Close without paying" style="position:absolute;top:6px;right:8px;z-index:3;background:none;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer">&times;</button>
+  <iframe id="policyFrame" title="Terms, refunds and privacy" style="width:100%;height:100%;border:0"></iframe>
+</dialog>
 
 <dialog class="auth-dialog" id="authDialog" aria-label="Your account">
   <button class="auth-close" type="button" id="authClose" aria-label="Close">&times;</button>
@@ -2019,6 +2025,28 @@
       };
       confirm();
     }
+    // --- Policies are accepted once, then the payment window opens straight away ---
+    var agreed = '', policyDone = null;
+    var policyBox = document.getElementById('policyDialog'), policyFrame = document.getElementById('policyFrame');
+    function askPolicy(done){
+      policyDone = done;
+      policyFrame.src = 'policies.html?pay=1';
+      policyBox.showModal();
+    }
+    function policyDeclined(){
+      policyDone = null; policyBox.close();
+      say('Please accept the policies to pay. Nothing has been charged.', true);
+    }
+    window.addEventListener('message', function(e){
+      if(e.origin !== location.origin || e.source !== policyFrame.contentWindow) return;
+      if(e.data === 'gha-policy-decline') return policyDeclined();
+      if(e.data !== 'gha-policy-accept' || !policyDone) return;
+      var done = policyDone; policyDone = null; policyBox.close();
+      client.auth.updateUser({ data:{ policy_accepted_at: new Date().toISOString() } }).then(null, function(){});   // record of acceptance
+      done();
+    });
+    document.getElementById('policyClose').addEventListener('click', policyDeclined);
+    policyBox.addEventListener('cancel', function(e){ e.preventDefault(); policyDeclined(); });
     function payNow(again){
       var btn = document.getElementById('payNow');
       var item = pending(), key = productOf(item);
@@ -2028,6 +2056,8 @@
       if(key.indexOf('usmle-') === 0) currency = document.getElementById('usCurrency').value;
       var mine = isTimed(key) ? chosen(key) : null;
       if(isTimed(key) && !mine) return usePayView(item);
+      var tag = user.id + ':' + item;
+      if(agreed !== tag) return askPolicy(function(){ if(pending() === item){ agreed = tag; payNow(); } });
       btn.disabled = true; say('Opening secure checkout…');
       if(mine && !again){
         holdTime(key, mine.day, mine.time).then(function(why){
