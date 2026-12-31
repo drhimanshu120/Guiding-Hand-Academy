@@ -231,6 +231,9 @@
   .prod-offer-tiles span{font-size:14.5px; line-height:1.55; color:rgba(255,255,255,.82);}
   .prod-offer-save{margin-top:22px; font-size:16px; color:rgba(255,255,255,.88);}
   .prod-offer-save b{color:#FFE9A3;}
+  .prod-offer-tiles.four{grid-template-columns:repeat(4,1fr);}
+  @media (max-width:1100px){ .prod-offer-tiles.four{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:700px){ .prod-offer-tiles.four{grid-template-columns:1fr;} }
   @media (max-width:900px){ .prod-offer{padding:26px 20px 22px;} .prod-offer-tiles{grid-template-columns:1fr;} .prod-offer-sub{font-size:15.5px;} }
   .prod-samples{scroll-margin-top:100px;} .prod-samples p{margin:8px 0 0 !important;} .prod-subjects.prod-samples li{padding:0;} .prod-samples a{display:block; padding:9px 16px; color:var(--accent); font-weight:600; text-decoration:none;} .prod-samples li:hover{border-color:var(--accent);}
   .prod-subjects{margin-top:30px; background:#fff; border:1px solid var(--line); border-radius:18px; padding:24px 26px; box-shadow:var(--shadow);}
@@ -645,10 +648,11 @@
           <span class="prod-offer-badge">+3 months free access</span>
           <h4>Stop hunting for AMC MCQ material. Start studying.</h4>
           <p class="prod-offer-sub">Good AMC MCQ material is scattered across books, forums and half-finished question banks, and much of it was written for other exams. We put everything in one place, so you can stop searching and put your time into studying.</p>
-          <div class="prod-offer-tiles">
+          <div class="prod-offer-tiles four">
             <div><strong>Every subject, one place</strong><span>Notes and a bank of 5,000+ practice questions, together. No more piecing it together from five different sources.</span></div>
             <div><strong>Always up to date</strong><span>Kept up to date with the latest updates, and readable on any device, any time.</span></div>
             <div><strong>Easy on your wallet</strong><span>You do not need to spend heavily to prepare well. A complete resource at an affordable price, with 3 extra months of access free.</span></div>
+            <div><strong>Weekly Q&amp;A</strong><span>Once a week, for your doubts about the notes, questions and question bank.</span></div>
           </div>
           <p class="prod-offer-save"><b>Get the notes, question bank and mock exams together and save <span id="prOfferSave">A$63</span>.</b> Everything you need for exam day, in one purchase.</p>
         </div>
