@@ -581,7 +581,7 @@
   <section class="hero">
     <div class="wrap hero-grid has-sides">
       <aside class="hero-side hero-left" aria-label="AMC notes and question bank">
-        <a class="hero-card" href="#products" data-hero-amc><span class="hero-card-tag">AMC notes</span><strong>28 subjects in one place</strong><span>Notes and practice questions, read online</span></a>
+        <a class="hero-card" href="#products" data-hero-amc><span class="hero-card-tag">AMC notes</span><strong>26 subjects in one place</strong><span>Notes and practice questions, read online</span></a>
         <a class="hero-card" href="#products" data-hero-amc><span class="hero-card-tag">Question bank</span><strong>4,000+ questions</strong><span>With explanations and your score, included with the notes</span></a>
       </aside>
       <div class="hero-mid">
@@ -659,7 +659,7 @@
             <h4>AMC MCQ Notes &amp; Question Bank</h4>
             <div class="prod-price" id="prNotesAmt">A$250</div>
             <div class="prod-time">9 months of access &middot; 6 months + 3 months free</div>
-            <div class="prod-per" id="prNotesPer">Less than &#8377;700 per subject</div>
+            <div class="prod-per" id="prNotesPer">Less than &#8377;750 per subject</div>
             <ul class="prod-list">
               <li>All subjects in one place, so there is no hunting across books and forums</li>
               <li>Practice questions with answers, to test yourself as you read</li>
@@ -704,11 +704,11 @@
         <div class="prod-subjects prod-samples" id="free-samples">
           <h4>See before you buy: free samples</h4>
           <p>Sign up free to read a sample with complete topics from the full notes. Samples are view-only.</p>
-          <ul><li><a href="samples.html#dermatology" data-sample="dermatology">Dermatology &middot; 16 pages</a></li><li><a href="samples.html#ethics" data-sample="ethics">Ethics &middot; 15 pages</a></li><li><a href="samples.html#infectious-diseases" data-sample="infectious-diseases">Infectious Diseases &middot; 12 pages</a></li><li><a href="samples.html#pediatrics" data-sample="pediatrics">Pediatrics &middot; 25 pages</a></li><li><a href="samples.html#radiology" data-sample="radiology">Radiology &middot; 25 pages</a></li></ul>
+          <ul><li><a href="samples.html#dermatology" data-sample="dermatology">Dermatology &middot; 16 pages</a></li><li><a href="samples.html#ethics" data-sample="ethics">Ethics &middot; 15 pages</a></li><li><a href="samples.html#infectious-diseases" data-sample="infectious-diseases">Infectious Diseases &middot; 12 pages</a></li><li><a href="samples.html#pediatrics" data-sample="pediatrics">Pediatrics &middot; 25 pages</a></li><li><a href="samples.html#radiology" data-sample="radiology">Radiology &middot; 16 pages</a></li></ul>
         </div>
         <div class="prod-subjects">
           <h4>What the notes cover</h4>
-          <ul><li>Aboriginal Health</li><li>Biostatistics</li><li>Cardiology</li><li>Dermatology</li><li>Emergency Medicine &amp; Trauma</li><li>ENT</li><li>Endocrinology</li><li>Ethics</li><li>GIT</li><li>Gynaecology</li><li>Haematology</li><li>Hepatobiliary System</li><li>Infectious Diseases</li><li>Nephrology &amp; Urology</li><li>Neurology</li><li>Obstetrics</li><li>Ophthalmology</li><li>Orthopaedic</li><li>Pediatrics</li><li>Psychiatry</li><li>Radiology</li><li>Respiratory Medicine</li><li>Rheumatology</li><li>Surgery Part 1</li><li>Surgery Part 2</li><li>Toxicology</li><li>Vaccinations</li><li>Vascular Surgery</li></ul>
+          <ul><li>Cardiology</li><li>Dermatology</li><li>Emergency Medicine &amp; Trauma</li><li>ENT</li><li>Endocrinology</li><li>Ethics</li><li>GIT</li><li>Gynaecology</li><li>Haematology</li><li>Hepatobiliary System</li><li>Infectious Diseases</li><li>Nephrology &amp; Urology</li><li>Neurology</li><li>Obstetrics</li><li>Ophthalmology</li><li>Orthopaedic</li><li>Pediatrics</li><li>Population Health</li><li>Psychiatry</li><li>Radiology</li><li>Respiratory Medicine</li><li>Rheumatology</li><li>Surgery Part 1</li><li>Surgery Part 2</li><li>Toxicology</li><li>Vascular Surgery</li></ul>
         </div>
         <p class="ebook-note prod-fine" id="prNote">Priced in Australian dollars. Mock exams and notes are charged in the currency you pick. 1:1 sessions are billed in INR (&#8377;), with approximate equivalents shown. Message us on <a href="https://t.me/Guidinghandacademy" target="_blank" rel="noopener">Telegram</a> for other currencies or bulk access.</p>
       </div>
@@ -1530,7 +1530,7 @@
         var save = notesPrices[c][1] + mockPrices[c][1] - bundlePrices[c];
         document.getElementById('prSave').textContent = 'Save ' + money(c, save) + ' compared with buying them separately';
         document.getElementById('prOfferSave').textContent = money(c, save);
-        document.getElementById('prNotesPer').textContent = c === 'INR' ? 'Less than ' + money(c, 700) + ' per subject' : 'About ' + money(c, Math.round(notesPrices[c][1] / 28)) + ' per subject';
+        document.getElementById('prNotesPer').textContent = c === 'INR' ? 'Less than ' + money(c, 750) + ' per subject' : 'About ' + money(c, Math.round(notesPrices[c][1] / 26)) + ' per subject';
         document.getElementById('prMockPer').textContent = (c === 'AUD' ? 'Just ' : 'About ') + money(c, Math.round(mockPrices[c][1] / 6)) + ' per mock exam';
         var note = document.getElementById('prNote');
         note.firstChild.textContent = (c === 'AUD' ? 'Priced in Australian dollars. ' : c === 'INR' ? 'Priced in Indian rupees. ' : 'Other currencies are approximate equivalents of the Australian dollar prices; you see the exact amount before you pay. ') +

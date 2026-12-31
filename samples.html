@@ -113,11 +113,11 @@
 
   /* ---------- the free samples: any signed-in visitor, no purchase needed ---------- */
   var SAMPLES = [
-    { id:'dermatology', name:'Dermatology', pages:16, v:4 },
-    { id:'ethics', name:'Ethics', pages:15, v:4 },
-    { id:'infectious-diseases', name:'Infectious Diseases', pages:12, v:4 },
-    { id:'pediatrics', name:'Pediatrics', pages:25, v:5 },
-    { id:'radiology', name:'Radiology', pages:16, v:5 }
+    { id:'dermatology', name:'Dermatology', pages:16, v:5 },
+    { id:'ethics', name:'Ethics', pages:15, v:5 },
+    { id:'infectious-diseases', name:'Infectious Diseases', pages:12, v:5 },
+    { id:'pediatrics', name:'Pediatrics', pages:25, v:6 },
+    { id:'radiology', name:'Radiology', pages:16, v:6 }
   ];
   function wanted(){ var h = location.hash.slice(1); return SAMPLES.filter(function(s){ return s.id === h; })[0] || null; }
   function fetchDoc(file){
