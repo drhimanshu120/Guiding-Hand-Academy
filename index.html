@@ -217,6 +217,8 @@
   .prod-list li{display:flex; gap:10px; align-items:flex-start;}
   .prod-list li::before{content:"\2713"; flex:none; width:20px; height:20px; border-radius:50%; background:rgba(22,115,214,.12); color:var(--accent); font-size:12px; font-weight:700; display:grid; place-items:center; margin-top:2px;}
   .prod-list a{color:var(--accent); text-decoration:underline;}
+  .prod-list li.hot{background:linear-gradient(135deg,#FFF1BD,#FFDF80); border:1.5px solid #D9A520; border-radius:12px; padding:11px 10px; margin:2px 0; color:#3A2A00; font-weight:600; box-shadow:0 6px 18px rgba(217,165,32,.28);}
+  .prod-list li.hot::before{content:"\2605"; background:#8A6100; color:#fff;}
   .prod-card .btn{justify-content:center; text-align:center;}
   .prod-best{border-color:rgba(22,115,214,.5); background:linear-gradient(180deg,#fff,#F3F8FF); box-shadow:0 18px 44px rgba(22,115,214,.16);}
   .prod-badge{position:absolute; top:-12px; right:20px; font:700 11px var(--font-body); letter-spacing:.14em; text-transform:uppercase; padding:6px 12px; border-radius:999px; color:#3A2A00; background:linear-gradient(135deg,#FFE9A3,#E8B93F);}
@@ -650,7 +652,7 @@
           <p class="prod-offer-sub">Good AMC MCQ material is scattered across books, forums and half-finished question banks, and much of it was written for other exams. We put everything in one place, so you can stop searching and put your time into studying.</p>
           <div class="prod-offer-tiles four">
             <div><strong>Every subject, one place</strong><span>Notes and a bank of 5,000+ practice questions, together. No more piecing it together from five different sources.</span></div>
-            <div><strong>Always up to date</strong><span>Kept up to date with the latest updates, and readable on any device, any time.</span></div>
+            <div><strong>Always up to date</strong><span>Kept up to date with the latest updates, and readable on any device, any time.<br><br>Don&rsquo;t have Therapeutic Guidelines? Don&rsquo;t worry, we&rsquo;ve got you.</span></div>
             <div><strong>Easy on your wallet</strong><span>You do not need to spend heavily to prepare well. A complete resource at an affordable price, with 3 extra months of access free.</span></div>
             <div><strong>Weekly Q&amp;A</strong><span>Once a week, for your doubts about the notes, questions and question bank.</span></div>
           </div>
@@ -666,6 +668,7 @@
             <div class="prod-per" id="prNotesPer">Less than &#8377;750 per subject</div>
             <ul class="prod-list">
               <li>All subjects in one place, so there is no hunting across books and forums</li>
+              <li class="hot"><span><strong>Recently updated to Therapeutic Guidelines</strong>, so there is no need to spend money on a Therapeutic Guidelines subscription</span></li>
               <li>Practice questions with answers, to test yourself as you read</li>
               <li><span><strong>Question bank included:</strong> 5,000+ questions with explanations, by subject, with your score</span></li>
               <li>Kept up to date with the latest updates</li>
