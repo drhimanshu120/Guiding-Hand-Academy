@@ -853,6 +853,12 @@
       </div>
 
       <div class="mx-why reveal">
+        <h3>Try two mock exams free</h3>
+        <p>Every account gets two 60-question mock exams, 80 minutes each, at no cost, with a score estimate and explanations.</p>
+        <p><button class="btn btn-primary auth-only" type="button" data-auth-open>Take your free mock exams</button></p>
+      </div>
+
+      <div class="mx-why reveal">
         <h3>Real exam practice is the hardest thing to find.</h3>
         <p>Most practice you will come across is a quiz you can pause, skip and retry. That does not prepare you for sitting 150 adaptive questions on a 3&frac12;-hour clock with no going back. Mock exams that really feel like the AMC CAT MCQ are very hard for IMGs to come by, so we built them: the same length, the same clock and the same rules, so exam day is not the first time you feel that pressure.</p>
       </div>
@@ -1271,6 +1277,10 @@
       <span class="dash-member" id="dashMember" hidden>&#9733; Mock Exam Member</span>
     </div>
     <div class="dash-body">
+      <div id="freeMocks" hidden>
+        <h3 class="dash-title">Free mock exams</h3>
+        <div class="mock-grid" id="freeMockGrid"></div>
+      </div>
       <div id="mockHome">
         <div class="mock-panel" id="mockPanel" hidden>
           <div class="dash-stats" id="dashStats"></div>
@@ -2206,7 +2216,8 @@
       dashState.textContent = '';
       dashState.hidden = true;
       mockRequest++;
-      ['dashMocks','dashStats'].forEach(function(id){ document.getElementById(id).textContent = ''; });
+      document.getElementById('freeMocks').hidden = true;
+      ['freeMockGrid','dashMocks','dashStats'].forEach(function(id){ document.getElementById(id).textContent = ''; });
       document.getElementById('dashMember').hidden = true;
       document.getElementById('dashMockSub').hidden = true;
     }
@@ -2310,6 +2321,7 @@
         if(request !== mockRequest) return;
         if(r.error) throw r.error;
         var d = r.data || { has_access:false, allowed:0, used:0, attempts:[] };
+        renderFreeMocks(d);
         renderMocks(d);
         mockData = d; placeMockPanel();
       }).then(null, function(){
@@ -2320,6 +2332,43 @@
         p.style.gridColumn = '1 / -1';
         box.appendChild(p);
         mockData = { has_access:false }; placeMockPanel();
+      });
+    }
+    function renderFreeMocks(d){
+      var wrap = document.getElementById('freeMocks'), box = document.getElementById('freeMockGrid');
+      box.textContent = '';
+      wrap.hidden = !d.free;
+      (d.free || []).forEach(function(f){
+        var a = f.attempt, card = element('div', '', 'mock-card');
+        var head = element('div', '', 'mock-card-head');
+        head.appendChild(element('span', 'Free mock', 'mock-card-k'));
+        head.appendChild(element('strong', '0' + f.no, 'mock-card-n'));
+        card.appendChild(head);
+        var label = 'Start exam', href = 'mock-exam.html', style = 'btn btn-primary';
+        if(a && a.score !== null && a.score !== undefined){
+          card.classList.add('done');
+          card.appendChild(element('span', a.passed ? 'Pass level reached' : 'Below pass level', 'mock-chip ' + (a.passed ? 'ok' : 'low')));
+          var sc = element('div', String(a.score), 'mock-score');
+          sc.appendChild(element('small', '/ 500'));
+          card.appendChild(sc);
+          label = 'Review answers'; href += '#result=' + a.id; style = 'btn btn-ghost';
+        } else if(a && a.status === 'in_progress'){
+          card.classList.add('run');
+          card.appendChild(element('span', 'In progress', 'mock-chip go'));
+          card.appendChild(element('p', a.answered + ' of ' + a.total + ' answered', 'mock-meta'));
+          label = 'Resume exam';
+        } else if(a){
+          card.classList.add('idle');
+          card.appendChild(element('span', a.status === 'expired' ? 'Timed out' : 'Ended early', 'mock-chip warn'));
+          card.appendChild(element('p', a.answered + ' of ' + a.total + ' answered · not scored', 'mock-meta'));
+          label = 'Review answers'; href += '#result=' + a.id; style = 'btn btn-ghost';
+        } else {
+          card.classList.add('next');
+          card.appendChild(element('span', 'Free', 'mock-chip go'));
+          card.appendChild(element('p', f.length + ' questions · ' + Math.floor(f.minutes / 60) + ' h ' + (f.minutes % 60) + ' min', 'mock-meta'));
+        }
+        var link = element('a', label, style); link.href = href; card.appendChild(link);
+        box.appendChild(card);
       });
     }
     function renderMocks(d){

@@ -162,14 +162,11 @@
       var session = r.data && r.data.session;
       if(!session) return showLogin();
       document.getElementById('who').textContent = session.user.email;
-      return rpc('mock_access').then(function(ok){
-        if(!ok) return showNoAccess();
-        return rpc('mock_current').then(function(cur){
-          if(cur) return showQuestion(cur);
-          var m = /^#result=([0-9a-f-]{36})$/.exec(location.hash);
-          if(m) return showResult(m[1]);
-          return showLobby();
-        });
+      return rpc('mock_current').then(function(cur){
+        if(cur) return showQuestion(cur);
+        var m = /^#result=([0-9a-f-]{36})$/.exec(location.hash);
+        if(m) return showResult(m[1]);
+        return showLobby();
       });
     }).then(null, function(){ fail('Something went wrong while loading. Please refresh the page. If this keeps happening, message us on Telegram.'); });
   }
@@ -181,13 +178,6 @@
       el('p',{class:'sub',text:'The mock exam is for students with a Guiding Hand Academy account. Log in on the main site, then come back to this page.'}),
       el('a',{class:'btn',href:'./',text:'Go to the site and log in'})]);
   }
-  function showNoAccess(){
-    card([el('h1',{text:'AMC-style mock exams'}),
-      el('p',{class:'sub',text:"The mock exams aren't part of your account yet. Once your purchase is confirmed they appear here automatically."}),
-      el('a',{class:'btn',href:'./#mock-exams',text:'See the mock exams'}),
-      document.createTextNode(' '), el('a',{class:'btn ghost',href:'https://t.me/Guidinghandacademy',target:'_blank',rel:'noopener',text:'Message us on Telegram'})]);
-  }
-
   /* ---------- lobby ---------- */
   function showLobby(){
     setExam(false); stopTimer();
@@ -195,7 +185,7 @@
     var grid = el('div',{class:'mgrid'},[el('p',{class:'sub',text:'Loading your exams…'})]);
     var c = card([
       el('h1',{text:'AMC-style adaptive mock exams'}),
-      el('p',{class:'sub',text:'150 multiple-choice questions · 3 hours 30 minutes · modelled on the AMC CAT MCQ examination'}),
+      el('p',{class:'sub',text:'Multiple-choice questions, modelled on the AMC CAT MCQ examination'}),
       el('ul',{class:'rules'},[
         el('li',{text:'Each question has one best answer. There is no negative marking, so answer every question.'}),
         el('li',{text:'You cannot go back and you cannot skip. Once you confirm an answer it is final.'}),
@@ -206,17 +196,65 @@
       el('div',{class:'note',text:'The score is an estimate for practice. The AMC does not publish its question difficulties or its pass mark, so we cannot reproduce your real result. Treat it as a guide to where you stand, not a prediction.'}),
       err
     ]);
-    c.appendChild(el('h2',{text:'Your mock exams'}));
+    var freeBox = el('div'), paidHead = el('h2',{text:'Your full-length mock exams (150 questions · 3 h 30 min)'});
+    c.appendChild(freeBox);
+    c.appendChild(paidHead);
     c.appendChild(grid);
 
-    function start(btn){
+    function start(btn, freeNo){
       btn.disabled = true; btn.textContent = 'Starting…'; clear(err);
-      rpc('mock_start').then(showQuestion, function(e){ btn.disabled = false; btn.textContent = 'Start exam'; err.appendChild(el('p',{class:'error',text:(e && e.message) || 'Could not start the exam.'})); });
+      (freeNo ? rpc('mock_start_free', {p_no: freeNo}) : rpc('mock_start')).then(showQuestion, function(e){ btn.disabled = false; btn.textContent = 'Start exam'; err.appendChild(el('p',{class:'error',text:(e && e.message) || 'Could not start the exam.'})); });
+    }
+    function minutes(n){ var h = Math.floor(n/60), r = n % 60; return h + ' h ' + r + ' min'; }
+    function freeCards(list, running){
+      if(!list) return;
+      freeBox.appendChild(el('h2',{text:'Your two free mock exams'}));
+      var g = el('div',{class:'mgrid'});
+      list.forEach(function(f){
+        var a = f.attempt, meta = f.length + ' questions · ' + minutes(f.minutes);
+        var m = el('div',{class:'mcard'},[el('div',{class:'mhead'},[el('span',{class:'mk',text:'Free mock'}), el('strong',{class:'mn',text:'0' + f.no})])]);
+        if(a && a.score !== null && a.score !== undefined){
+          m.classList.add('done');
+          m.appendChild(el('span',{class:'chip ' + (a.passed ? 'ok' : 'low'),text:a.passed ? 'Pass level reached' : 'Below pass level'}));
+          m.appendChild(el('div',{class:'mscore',text:a.score + ' / 500'}));
+          m.appendChild(el('p',{class:'mmeta',text:'Sat on ' + niceDate(a.started_at)}));
+          m.appendChild(el('button',{class:'btn ghost',type:'button',text:'Review answers',onclick:function(){ showResult(a.id); }}));
+        } else if(a && a.status === 'in_progress'){
+          m.classList.add('run');
+          m.appendChild(el('span',{class:'chip go',text:'In progress'}));
+          m.appendChild(el('p',{class:'mmeta',text:a.answered + ' of ' + a.total + ' answered'}));
+          m.appendChild(el('button',{class:'btn',type:'button',text:'Resume exam',onclick:function(){ rpc('mock_current').then(function(cur){ if(cur) showQuestion(cur); else showLobby(); }); }}));
+        } else if(a){
+          m.classList.add('idle');
+          m.appendChild(el('span',{class:'chip warn',text:a.status === 'expired' ? 'Timed out' : 'Ended early'}));
+          m.appendChild(el('p',{class:'mmeta',text:a.answered + ' of ' + a.total + ' answered · not scored'}));
+          m.appendChild(el('button',{class:'btn ghost',type:'button',text:'Review answers',onclick:function(){ showResult(a.id); }}));
+        } else {
+          m.classList.add('next');
+          m.appendChild(el('span',{class:'chip go',text:'Free'}));
+          m.appendChild(el('p',{class:'mmeta',text:meta}));
+          var b = el('button',{class:'btn',type:'button',text:'Start exam'});
+          if(running){ b.disabled = true; b.textContent = 'Finish your running exam first'; }
+          b.addEventListener('click', function(){ start(b, f.no); });
+          m.appendChild(b);
+        }
+        g.appendChild(m);
+      });
+      freeBox.appendChild(g);
     }
     rpc('mock_overview').then(function(d){
       clear(grid);
-      var atts = d.attempts || [], slots = Math.max(d.allowed || 0, 6);
-      var running = atts.some(function(a){ return a.status === 'in_progress'; }), nextTaken = false;
+      var atts = d.attempts || [], slots = d.has_access ? Math.max(d.allowed || 0, 6) : atts_len(d);
+      var running = atts.some(function(a){ return a.status === 'in_progress'; }) ||
+        (d.free || []).some(function(f){ return f.attempt && f.attempt.status === 'in_progress'; }), nextTaken = false;
+      freeCards(d.free, running);
+      if(!d.has_access && !atts.length){
+        paidHead.textContent = 'Want more practice?';
+        grid.className = '';
+        grid.appendChild(el('p',{class:'sub',text:'Six full-length mock exams of 150 questions each, with a 3½-hour clock.'}));
+        grid.appendChild(el('a',{class:'btn',href:'./#mock-exams',text:'See the mock exams'}));
+        return;
+      }
       for(var i = 1; i <= slots; i++){
         var a = atts[i-1];
         var m = el('div',{class:'mcard'});
@@ -250,6 +288,8 @@
       }
     }, function(){ clear(grid); grid.appendChild(el('p',{class:'error',text:'Your exams could not be loaded. Please refresh the page.'})); });
   }
+
+  function atts_len(d){ return (d.attempts || []).length; }   // access ended: show only exams already sat
 
   /* ---------- question ---------- */
   function showQuestion(st){
@@ -320,7 +360,7 @@
       });
     }
     function endEarly(){
-      if(!window.confirm('End the exam now? An unfinished exam receives no score, and it still counts as one of your six mock exams.')) return;
+      if(!window.confirm('End the exam now? An unfinished exam receives no score, and it still counts as ' + (st.total < 150 ? 'one of your two free exams.' : 'one of your six mock exams.'))) return;
       rpc('mock_finish',{p_attempt:st.attempt_id}).then(function(){ stopTimer(); setExam(false); showResult(st.attempt_id); }, function(e){
         clear(msg); msg.appendChild(el('p',{class:'error',text:(e && e.message) || 'Could not end the exam.'}));
       });
