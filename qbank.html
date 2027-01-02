@@ -171,7 +171,7 @@
     var open = subs.reduce(function(n, s){ return n + countFor(s); }, 0);
     var kids = [
       el('h1',{text:'AMC Question Bank'}),
-      el('p',{class:'sub',text:t.total.toLocaleString() + ' multiple-choice questions with explanations, by subject.'}),
+      el('p',{class:'sub',text: home.free ? 'Your ' + t.total + ' free questions, with explanations. The full question bank comes with the AMC notes.' : t.total.toLocaleString() + ' multiple-choice questions with explanations, by subject.'}),
       el('div',{class:'stats'},[
         el('div',{class:'stat'},[el('b',{text:String(t.done)}), el('small',{text:'attempted'})]),
         el('div',{class:'stat'},[el('b',{text:pct(t.good, t.done) + '%'}), el('small',{text: t.done ? 'correct (' + t.good + ' of ' + t.done + ')' : 'correct'})]),
@@ -193,6 +193,7 @@
       el('div',{class:'note',text:'For your own study only: please do not copy or share. Some questions were converted from scanned pages, so check doses and values against current Australian guidelines, and use "Report a mistake" if something looks wrong.'})
     ];
     if(!open) kids[4].disabled = true;
+    if(home.free) kids.push(el('p',{},[el('a',{class:'btn ghost',href:'./#products',text:'Get the full question bank'})]));
     var c = card(kids);
     if(home.owner) showReports(c);
   }
@@ -214,7 +215,8 @@
       if(!q) return showHome();
       if(q.none) return card([el('h1',{text:'All done here'}),
         el('p',{class:'sub',text:'No more questions in this set.' + (session.done ? ' This session: ' + scoreText(session.good, session.done) + '.' : '')}),
-        el('button',{class:'btn',type:'button',text:'Back to subjects',onclick:showHome})]);
+        el('button',{class:'btn',type:'button',text:'Back to subjects',onclick:showHome}),
+        home && home.free ? el('a',{class:'btn ghost',href:'./#products',text:'Get the full question bank',style:'margin-left:10px'}) : null]);
       showQuestion(q);
     }).then(null, oops);
   }

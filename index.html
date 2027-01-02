@@ -673,6 +673,7 @@
               <li>Read on any device, one device at a time</li>
             </ul>
             <a class="btn btn-primary" href="#contact" data-notes-buy>Get the notes + question bank</a>
+            <button class="btn btn-ghost auth-only" type="button" data-auth-open style="width:100%;margin-top:10px">Try 50 questions free</button>
             <a href="qbank.html" style="display:block;text-align:center;margin-top:10px;font-size:14px">Already bought? Open the question bank</a>
           </div>
 
@@ -1280,6 +1281,11 @@
       <div id="freeMocks" hidden>
         <h3 class="dash-title">Free mock exams</h3>
         <div class="mock-grid" id="freeMockGrid"></div>
+      </div>
+      <div id="freeQbank" hidden>
+        <h3 class="dash-title">Free questions</h3>
+        <p class="auth-sub" id="freeQbankText"></p>
+        <a class="btn btn-primary" href="qbank.html">Open free questions</a>
       </div>
       <div id="mockHome">
         <div class="mock-panel" id="mockPanel" hidden>
@@ -2217,6 +2223,7 @@
       dashState.hidden = true;
       mockRequest++;
       document.getElementById('freeMocks').hidden = true;
+      document.getElementById('freeQbank').hidden = true;
       ['freeMockGrid','dashMocks','dashStats'].forEach(function(id){ document.getElementById(id).textContent = ''; });
       document.getElementById('dashMember').hidden = true;
       document.getElementById('dashMockSub').hidden = true;
@@ -2314,6 +2321,17 @@
       document.getElementById('dashEmail').textContent = user.email;
       loadPurchases();
       loadMocks();
+      loadFreeQuestions();
+    }
+    function loadFreeQuestions(){
+      var request = mockRequest;
+      client.rpc('qbank_home').then(function(r){
+        if(request !== mockRequest || r.error || !r.data || !r.data.free) return;
+        var total = 0, done = 0;
+        r.data.subjects.forEach(function(s){ total += s.total; done += s.done; });
+        document.getElementById('freeQbankText').textContent = done ? done + ' of ' + total + ' free questions answered.' : total + ' questions from the question bank, with explanations.';
+        document.getElementById('freeQbank').hidden = !total;
+      }, function(){});
     }
     function loadMocks(){
       var request = ++mockRequest;
